@@ -43,6 +43,17 @@ export function normalizeQuote(text: string): string {
     .trim();
 }
 
+/**
+ * Models sometimes copy a line break in the source as the two characters "\n", as if writing a
+ * JSON string. Those escapes become spaces, so the quote still matches its source and reads well.
+ */
+export function unescapeQuote(quote: string): string {
+  return quote
+    .replace(/(?:\\[nrt])+/g, " ")
+    .replace(/ {2,}/g, " ")
+    .trim();
+}
+
 export function isVerbatim(quote: string, source: string): boolean {
   const needle = normalizeQuote(quote);
   return needle.length >= MIN_QUOTE_CHARS && normalizeQuote(source).includes(needle);
@@ -334,7 +345,8 @@ export async function* streamWithCitations(
     }
 
     const chunk = chunks[token.index - 1];
-    if (!chunk || !isVerbatim(token.quote, chunk.text)) {
+    const quote = unescapeQuote(token.quote);
+    if (!chunk || !isVerbatim(quote, chunk.text)) {
       drop(token.index, token.quote);
       return [];
     }
@@ -342,9 +354,9 @@ export async function* streamWithCitations(
       index: token.index,
       chunkId: chunk.chunkId,
       documentId,
-      page: pageOfQuote(token.quote, chunk),
+      page: pageOfQuote(quote, chunk),
       ...(chunk.sectionTitle ? { sectionTitle: chunk.sectionTitle } : {}),
-      quote: token.quote,
+      quote,
     };
     citations.push(citation);
     return [{ type: "citation", ...citation }, ...write(`[${token.index}]`)];

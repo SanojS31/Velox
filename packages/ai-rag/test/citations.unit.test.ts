@@ -4,6 +4,7 @@ import {
   groupCitations,
   isVerbatim,
   normalizeQuote,
+  unescapeQuote,
   streamWithCitations,
 } from "../src/citations.js";
 import { chunkBlocks } from "../src/chunker.js";
@@ -59,6 +60,14 @@ describe("normalizeQuote", () => {
     expect(normalizeQuote("it’s “so”")).toBe('it\'s "so"');
   });
 
+  it("turns line breaks a model wrote as \\n into spaces", () => {
+    expect(unescapeQuote("HTL-115 Pipe wrench\\n\\nUnit price: Rs 2,505")).toBe(
+      "HTL-115 Pipe wrench Unit price: Rs 2,505",
+    );
+    expect(unescapeQuote("a \\r\\n b\\tc")).toBe("a b c");
+    expect(unescapeQuote("no escapes here")).toBe("no escapes here");
+  });
+
   it("rejects quotes that are too short to prove anything", () => {
     expect(isVerbatim("is", "this is it")).toBe(false);
     expect(isVerbatim("****", "****")).toBe(false);
@@ -80,6 +89,16 @@ describe("streamWithCitations", () => {
       page: 1,
       quote: "The capital of France is Paris",
     });
+  });
+
+  it("accepts a quote whose line break the model wrote as \\n, and stores it cleaned", async () => {
+    const { text, citations } = await run([
+      'It is Paris [[1|"The capital of France is Paris.\\nIt lies on the Seine"]].',
+    ]);
+    expect(text).toBe("It is Paris [1].");
+    expect(citations.map((c) => c.quote)).toEqual([
+      "The capital of France is Paris. It lies on the Seine",
+    ]);
   });
 
   it("gives the same result wherever the stream is cut", async () => {
