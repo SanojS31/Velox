@@ -13,6 +13,8 @@ export interface EvalConfig {
   questions: string;
 }
 
+export type ScoredAnswer = AnswerOutcome & { doc: string; answer: string; hiddenAnswer?: string };
+
 export interface EvalResult {
   createdAt: string;
   config: EvalConfig;
@@ -24,9 +26,12 @@ export interface EvalResult {
     questions: RetrievalRun[];
   };
   answers?: {
+    /** How many times each question was asked. Rates are over every run. */
+    repeat?: number;
     overall: AnswerScores;
     byDoc: Record<string, AnswerScores>;
-    questions: (AnswerOutcome & { doc: string; answer: string; hiddenAnswer?: string })[];
+    /** One entry per question: a wrong run if there was one, with how many runs were right. */
+    questions: (ScoredAnswer & { runs?: number; correctRuns?: number })[];
   };
 }
 
@@ -66,6 +71,18 @@ function retrievalRow(label: string, s: RetrievalScores, base?: RetrievalScores)
     `${num(s.mrr)} ${delta(s.mrr, base?.mrr, false).padEnd(5)}`,
   ];
   return `  ${label.padEnd(22)}${String(s.questions).padStart(3)}  ${cells.join("  ")}`;
+}
+
+function wrongReason(q: AnswerOutcome): string {
+  if (q.failed) return "generation failed";
+  if (!q.answerable) return "answered instead of refusing";
+  if (!q.refused) {
+    return `missing ${q.missing.map((m) => (Array.isArray(m) ? m.join(" / ") : m)).join(", ")}`;
+  }
+  if (q.refusalCause !== "unverified") return "refused: the model found nothing";
+  return q.droppedQuotes.length
+    ? `answer hidden: ${q.droppedQuotes.length} quote(s) failed verification`
+    : "answer hidden: it had no citations";
 }
 
 /** Why two results can't be compared, or null when they can. */
@@ -125,15 +142,17 @@ export function formatReport(result: EvalResult, baseline?: EvalResult): string 
   if (result.answers) {
     const a = result.answers.overall;
     const b = base?.answers?.overall;
-    lines.push("", `ANSWERS (${config.chatModel})`);
+    const repeat = result.answers.repeat ?? 1;
+    const times = repeat > 1 ? `, each asked ${repeat} times` : "";
+    lines.push("", `ANSWERS (${config.chatModel}${times})`);
     lines.push(
-      `  correct answers        ${pct(a.correct)} ${delta(a.correct, b?.correct)}   of ${a.answerable} answerable questions`,
+      `  correct answers        ${pct(a.correct)} ${delta(a.correct, b?.correct)}   of ${a.answerable / repeat} answerable questions`,
     );
     lines.push(
       `  wrongly refused        ${pct(a.falseRefusals)} ${delta(a.falseRefusals, b?.falseRefusals)}`,
     );
     lines.push(
-      `  correctly refused      ${pct(a.correctRefusals)} ${delta(a.correctRefusals, b?.correctRefusals)}   of ${a.unanswerable} unanswerable questions`,
+      `  correctly refused      ${pct(a.correctRefusals)} ${delta(a.correctRefusals, b?.correctRefusals)}   of ${a.unanswerable / repeat} unanswerable questions`,
     );
     lines.push(
       `  citation precision     ${pct(a.citationPrecision)} ${delta(a.citationPrecision, b?.citationPrecision)}   of ${a.citations} citations`,
@@ -142,24 +161,20 @@ export function formatReport(result: EvalResult, baseline?: EvalResult): string 
       `  quotes dropped         ${String(a.droppedQuotes).padStart(5)}    answers hidden for it: ${a.unverified}`,
     );
     if (a.failed) lines.push(`  failed after retries   ${a.failed}`);
+
     const wrong = result.answers.questions.filter((q) => !q.correct);
-    if (wrong.length) {
-      lines.push("", "Wrong answers:");
-      for (const q of wrong) {
-        const reason = q.failed
-          ? "generation failed"
-          : !q.answerable
-            ? "answered instead of refusing"
-            : q.refused
-              ? q.refusalCause === "unverified"
-                ? q.droppedQuotes.length
-                  ? `answer hidden: ${q.droppedQuotes.length} quote(s) failed verification`
-                  : "answer hidden: it had no citations"
-                : "refused: the model found nothing"
-              : `missing ${q.missing.map((m) => (Array.isArray(m) ? m.join(" / ") : m)).join(", ")}`;
-        lines.push(`  ${q.id.padEnd(8)}${reason}`);
+    const always = wrong.filter((q) => !q.correctRuns);
+    const flaky = wrong.filter((q) => q.correctRuns);
+    const show = (title: string, list: typeof wrong) => {
+      if (!list.length) return;
+      lines.push("", title);
+      for (const q of list) {
+        const runs = q.runs && q.runs > 1 ? `${q.correctRuns}/${q.runs} right  ` : "";
+        lines.push(`  ${q.id.padEnd(8)}${runs}${wrongReason(q)}`);
       }
-    }
+    };
+    show(repeat > 1 ? "Wrong in every run:" : "Wrong answers:", always);
+    show("Flaky, right in some runs only:", flaky);
   }
   return lines.join("\n");
 }

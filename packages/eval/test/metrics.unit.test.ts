@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { EvalQuestion } from "../src/dataset.js";
 import {
   answerScores,
+  combinePasses,
   meets,
   rankEvidence,
   retrievalScores,
@@ -170,5 +171,26 @@ describe("answer scores", () => {
       citations: 1,
       citationPrecision: 1,
     });
+  });
+});
+
+describe("combinePasses", () => {
+  const outcome = (id: string, correct: boolean) =>
+    ({ id, correct, answerable: true, refused: false }) as Parameters<
+      typeof combinePasses
+    >[0][0][0];
+
+  it("counts right runs per question and shows a wrong run when there is one", () => {
+    const passes = [
+      [outcome("a", true), outcome("b", false)],
+      [outcome("a", false), outcome("b", false)],
+      [outcome("a", true), outcome("b", false)],
+    ];
+    const combined = combinePasses(passes);
+    expect(combined.map((c) => [c.shown.id, c.correctRuns, c.runs, c.shown.correct])).toEqual([
+      ["a", 2, 3, false],
+      ["b", 0, 3, false],
+    ]);
+    expect(combinePasses([[outcome("a", true)]])[0]).toMatchObject({ correctRuns: 1, runs: 1 });
   });
 });

@@ -61,7 +61,7 @@
       "id": "cat-08",
       "doc": "catalogue",
       "type": "fact",
-      "question": "How much does the 18 inch pipe wrench cost?",
+      "question": "How much does the 18 inch pipe wrench cost? I mean the single one, not the Value pack.",
       "evidence": ["HTL-115 Pipe wrench, 18 inch"],
       "mustInclude": ["2505"]
     },
@@ -416,6 +416,244 @@
       "doc": "api",
       "type": "unanswerable",
       "question": "What is the rate limit for DELETE /v2/products/{code}?",
+      "evidence": [],
+      "mustInclude": []
+    },
+    {
+      "id": "cat-19",
+      "doc": "catalogue",
+      "type": "exact-code",
+      "question": "What is the unit price of FST-187?",
+      "evidence": ["FST-187 Carriage bolt, M10 x 75, Pro series"],
+      "mustInclude": ["21"]
+    },
+    {
+      "id": "cat-20",
+      "doc": "catalogue",
+      "type": "exact-code",
+      "question": "How many units of HNG-156 are in stock?",
+      "evidence": ["HNG-156 Butt hinge, 75 mm, Export quality"],
+      "mustInclude": ["181"]
+    },
+    {
+      "id": "cat-21",
+      "doc": "catalogue",
+      "type": "exact-code",
+      "question": "Which warehouse ships FST-190, and who supplies it?",
+      "evidence": ["FST-190 Hex bolt, M10 x 75, Trade series"],
+      "mustInclude": ["Bhiwandi", "Sundar"]
+    },
+    {
+      "id": "cat-22",
+      "doc": "catalogue",
+      "type": "paraphrase",
+      "question": "The PU foam ADH-137 has been dropped from the range. Which code should I order now?",
+      "evidence": ["ADH-137 PU foam, 750 ml, Trade series"],
+      "mustInclude": ["ADH-182"]
+    },
+    {
+      "id": "cat-23",
+      "doc": "catalogue",
+      "type": "paraphrase",
+      "question": "We need the export-quality 600 mm piano hinges. Who makes them, and how long does a restock take?",
+      "evidence": ["HNG-137 Piano hinge, 600 mm, Export quality"],
+      "mustInclude": ["Nilgiri", "9 days"]
+    },
+    {
+      "id": "cat-24",
+      "doc": "catalogue",
+      "type": "multi-part",
+      "question": "What is the lead time for HNG-187, and what trade discount would an order worth Rs 6,00,000 get?",
+      "evidence": [
+        "HNG-187 Spring hinge, 100 mm, Pro series",
+        "Orders of Rs 5,00,000 and above get 12 percent off"
+      ],
+      "mustInclude": ["17 days", "12 percent"]
+    },
+    {
+      "id": "cat-25",
+      "doc": "catalogue",
+      "type": "unanswerable",
+      "question": "What is the unit price of FST-200?",
+      "evidence": [],
+      "mustInclude": []
+    },
+    {
+      "id": "hb-17",
+      "doc": "handbook",
+      "type": "paraphrase",
+      "question": "Can I get my mum and dad covered by the company medical insurance?",
+      "evidence": [
+        "Employees can add their parents by paying the extra premium through salary deduction"
+      ],
+      "mustInclude": ["premium"]
+    },
+    {
+      "id": "hb-18",
+      "doc": "handbook",
+      "type": "paraphrase",
+      "question": "I'm resigning. What happens to the annual leave I haven't taken?",
+      "evidence": ["Unused annual leave is paid out in the final settlement"],
+      "mustInclude": [["paid out", "encashed", "pays out", "paid for", "be paid"]]
+    },
+    {
+      "id": "api-17",
+      "doc": "api",
+      "type": "paraphrase",
+      "question": "How long can I keep using a next-page token?",
+      "evidence": ["Cursors stay valid for 24 hours"],
+      "mustInclude": ["24 hours"]
+    },
+    {
+      "id": "api-18",
+      "doc": "api",
+      "type": "paraphrase",
+      "question": "Can I put stock on hold for a product that has been discontinued?",
+      "evidence": ["422 PRODUCT_DISCONTINUED"],
+      "mustInclude": [["cannot", "can't", "can not", "not possible", "product_discontinued", "422"]]
+    },
+    {
+      "id": "wh-01",
+      "doc": "manual",
+      "type": "fact",
+      "question": "What sampling level and acceptable quality level are used to inspect inbound deliveries?",
+      "evidence": ["sampling level II with an acceptable quality level of 2.5"],
+      "mustInclude": ["2.5"]
+    },
+    {
+      "id": "wh-02",
+      "doc": "manual",
+      "type": "paraphrase",
+      "question": "A forklift badly bent a rack upright. How quickly must that bay be emptied?",
+      "evidence": ["which must be done within 24 hours"],
+      "mustInclude": [["24 hours", "24 hrs"]]
+    },
+    {
+      "id": "wh-03",
+      "doc": "manual",
+      "type": "paraphrase",
+      "question": "How long do we keep security camera footage?",
+      "evidence": ["recordings are kept for 90 days"],
+      "mustInclude": ["90 days"]
+    },
+    {
+      "id": "wh-04",
+      "doc": "manual",
+      "type": "paraphrase",
+      "question": "Who has to sign off on writing off Rs 60,000 of broken stock?",
+      "evidence": ["From Rs 10,001 to Rs 1,00,000 the warehouse manager must approve it"],
+      "mustInclude": ["warehouse manager"]
+    },
+    {
+      "id": "wh-05",
+      "doc": "manual",
+      "type": "paraphrase",
+      "question": "How heavy can one box be before two people have to carry it?",
+      "evidence": ["A single carton must not weigh more than 23 kg"],
+      "mustInclude": ["23 kg"]
+    },
+    {
+      "id": "wh-06",
+      "doc": "manual",
+      "type": "fact",
+      "question": "At what times are customer orders released to the pickers?",
+      "evidence": ["Customer orders are released to the floor in waves at 10 am, 1 pm and 4 pm"],
+      "mustInclude": [
+        ["10 am", "10:00", "10am"],
+        ["1 pm", "13:00", "1pm"],
+        ["4 pm", "16:00", "4pm"]
+      ]
+    },
+    {
+      "id": "wh-07",
+      "doc": "manual",
+      "type": "paraphrase",
+      "question": "How often are our fastest-selling products counted?",
+      "evidence": ["A items are counted every month"],
+      "mustInclude": [["every month", "monthly", "once a month"]]
+    },
+    {
+      "id": "wh-08",
+      "doc": "manual",
+      "type": "paraphrase",
+      "question": "What is the latest time a packed order can still leave the same day?",
+      "evidence": ["The cut-off for same-day dispatch is 5:30 pm"],
+      "mustInclude": [["5:30 pm", "5:30pm", "17:30"]]
+    },
+    {
+      "id": "wh-09",
+      "doc": "manual",
+      "type": "fact",
+      "question": "What is the speed limit for forklifts in the outdoor yard?",
+      "evidence": ["15 km/h in the outdoor yard"],
+      "mustInclude": [["15 km/h", "15 kmph", "15 kilometres"]]
+    },
+    {
+      "id": "wh-10",
+      "doc": "manual",
+      "type": "multi-part",
+      "question": "What is the dock-to-stock target, and how soon after inspection must goods be put away?",
+      "evidence": [
+        "goods put away within 24 hours of the truck's arrival, target 95 percent of deliveries",
+        "must be put away within four hours of the end of inspection"
+      ],
+      "mustInclude": ["95 percent", ["four hours", "4 hours"]]
+    },
+    {
+      "id": "wh-11",
+      "doc": "manual",
+      "type": "multi-part",
+      "question": "What temperature range must adhesives be kept in, and how often is the temperature written down?",
+      "evidence": ["kept between 5 and 30 degrees Celsius", "written in the room log twice a day"],
+      "mustInclude": ["30", ["twice a day", "two times a day", "twice daily"]]
+    },
+    {
+      "id": "wh-12",
+      "doc": "manual",
+      "type": "paraphrase",
+      "question": "How long does a new warehouse joiner work alongside someone before working alone?",
+      "evidence": ["spend their first two weeks shadowing"],
+      "mustInclude": [["two weeks", "2 weeks"]]
+    },
+    {
+      "id": "wh-13",
+      "doc": "manual",
+      "type": "fact",
+      "question": "What number do I dial for an emergency on site?",
+      "evidence": ["dial extension 222"],
+      "mustInclude": ["222"]
+    },
+    {
+      "id": "wh-14",
+      "doc": "manual",
+      "type": "paraphrase",
+      "question": "A customer sent back an unused item whose box is torn. What happens to it?",
+      "evidence": [
+        "grade B items are unused but have damaged packing and are repacked and sold at a discount"
+      ],
+      "mustInclude": [["repack", "discount", "grade b"]]
+    },
+    {
+      "id": "wh-15",
+      "doc": "manual",
+      "type": "unanswerable",
+      "question": "How many forklifts does the Hosur warehouse have?",
+      "evidence": [],
+      "mustInclude": []
+    },
+    {
+      "id": "wh-16",
+      "doc": "manual",
+      "type": "unanswerable",
+      "question": "What is the overtime rate for warehouse staff?",
+      "evidence": [],
+      "mustInclude": []
+    },
+    {
+      "id": "wh-17",
+      "doc": "manual",
+      "type": "unanswerable",
+      "question": "How much does the warehouse spend on electricity each month?",
       "evidence": [],
       "mustInclude": []
     }

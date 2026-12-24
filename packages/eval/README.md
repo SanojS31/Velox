@@ -5,10 +5,17 @@ hybrid search can be judged against numbers instead of impressions.
 
 ## What it runs
 
-- **Corpus:** three made-up documents in `corpus/`: a product catalogue full of codes such as
-  `VLV-122`, an employee handbook, and a REST API reference. The catalogue and API reference are
-  generated from seeded data (`pnpm --filter @docmind/eval corpus`); the handbook is written by hand.
-- **Questions:** 50 in `questions.json`, of five types: exact codes, plain facts, paraphrased
+- **Corpus:** four made-up documents in `corpus/`:
+  - a product catalogue of 360 products with codes such as `VLV-122`, where the same number recurs
+    across categories and many names differ only by a series (75 chunks);
+  - an employee handbook;
+  - a REST API reference whose endpoint sections all follow one template;
+  - a warehouse operations manual (13 chunks, two sections each).
+
+  The catalogue and API reference are generated from seeded data
+  (`pnpm --filter @docmind/eval corpus`); the handbook and manual are written by hand.
+
+- **Questions:** 78 in `questions.json`, of five types: exact codes, plain facts, paraphrased
   questions, multi-part questions, and questions the documents cannot answer. Each answerable
   question lists the evidence passages a retrieved chunk must contain and the facts a correct answer
   must state.
@@ -20,6 +27,8 @@ hybrid search can be judged against numbers instead of impressions.
 ```bash
 pnpm eval                    # retrieval only: embeddings, no chat model
 pnpm eval --answers          # also generate and score answers (about 5 seconds a question)
+pnpm eval --answers --repeat 3  # ask each question 3 times to separate flaky answers from real failures
+pnpm eval --doc manual       # one document only
 pnpm eval --update-baseline  # save this run as baseline.json
 pnpm eval --help
 ```
@@ -52,4 +61,7 @@ calls.
 - Answers are checked by required terms, not judged by a model, so a correct answer worded in an
   unexpected way can be marked wrong. The list of wrong answers is there to read.
 - The corpus is plain text. PDF extraction is tested separately and is not measured here.
-- Two of the documents have about ten chunks, so hit@5 is easy on them; hit@1 and MRR say more.
+- The handbook and API reference have about ten chunks each, so hit@5 is easy on them; hit@1 and MRR
+  say more. The catalogue is the hard case for retrieval.
+- The model does not always give the same answer. With `--repeat`, a question that is right in some
+  runs and wrong in others is listed as flaky, apart from questions that fail every time.

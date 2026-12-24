@@ -4,15 +4,16 @@ import { parseArgs } from "node:util";
 import { createGeminiEmbedder, createGenerator, DEFAULT_CHUNK_OPTIONS } from "@docmind/ai-rag";
 import { DOCUMENTS, fingerprint, loadCorpus, loadQuestions, PACKAGE_DIR } from "./dataset.js";
 import { createCachedEmbedder } from "./embedding-cache.js";
-import { answerScores, retrievalScores, scoreAnswer } from "./metrics.js";
+import { answerScores, combinePasses, retrievalScores, scoreAnswer } from "./metrics.js";
 import { buildIndex, createDropLog, runAnswers, runRetrieval } from "./pipeline.js";
-import { formatReport, scoreGroups, type EvalResult } from "./report.js";
+import { formatReport, scoreGroups, type EvalResult, type ScoredAnswer } from "./report.js";
 
 const USAGE = `Usage: pnpm eval [options]
 
   --answers          also generate answers and score them (uses the chat model; slower)
   --doc <id>         only one document: ${Object.keys(DOCUMENTS).join(", ")}
   --top-k <n>        chunks to retrieve when ranking (default 10)
+  --repeat <n>       with --answers, ask every question n times to find flaky answers (default 1)
   --delay <ms>       pause between answers, for the free-tier rate limit (default 4500)
   --update-baseline  save this run as the new baseline.json
   --help             show this text`;
@@ -33,6 +34,7 @@ async function main(): Promise<void> {
       doc: { type: "string" },
       "top-k": { type: "string", default: "10" },
       delay: { type: "string", default: "4500" },
+      repeat: { type: "string", default: "1" },
       "update-baseline": { type: "boolean", default: false },
       help: { type: "boolean", default: false },
     },
@@ -49,6 +51,9 @@ async function main(): Promise<void> {
 
   const topK = Number(values["top-k"]);
   const delayMs = Number(values.delay);
+  const repeat = Number(values.repeat);
+  if (!Number.isInteger(repeat) || repeat < 1 || repeat > 5)
+    throw new Error("--repeat must be from 1 to 5");
   if (!Number.isInteger(topK) || topK < 5 || topK > 50)
     throw new Error("--top-k must be from 5 to 50");
   if (!Number.isFinite(delayMs) || delayMs < 0) throw new Error("--delay must be 0 or more");
@@ -107,28 +112,40 @@ async function main(): Promise<void> {
     if (values.answers) {
       const drops = createDropLog();
       const generator = createGenerator({ apiKey, model: chatModel, onDroppedQuote: drops.record });
-      const runs = await runAnswers(questions, retriever, generator, {
-        delayMs,
-        retryDelayMs: 20_000,
-        retries: 2,
-        takeDropped: drops.take,
-        onProgress: (done, total, id) =>
-          process.stdout.write(`\rAnswering ${done}/${total} (${id})   `),
-      });
-      process.stdout.write("\n");
-      const outcomes = questions.map((q) => {
-        const run = runs.get(q.id)!;
-        return {
-          ...scoreAnswer(q, run),
-          doc: q.doc,
-          answer: run.text,
-          ...(run.discarded ? { hiddenAnswer: run.discarded } : {}),
-        };
-      });
+      const passes: ScoredAnswer[][] = [];
+      for (let pass = 1; pass <= repeat; pass++) {
+        const label = repeat > 1 ? `Answering, pass ${pass} of ${repeat}:` : "Answering";
+        const runs = await runAnswers(questions, retriever, generator, {
+          delayMs,
+          retryDelayMs: 20_000,
+          retries: 2,
+          takeDropped: drops.take,
+          onProgress: (done, total, id) =>
+            process.stdout.write(`\r${label} ${done}/${total} (${id})   `),
+        });
+        process.stdout.write("\n");
+        passes.push(
+          questions.map((q) => {
+            const run = runs.get(q.id)!;
+            return {
+              ...scoreAnswer(q, run),
+              doc: q.doc,
+              answer: run.text,
+              ...(run.discarded ? { hiddenAnswer: run.discarded } : {}),
+            };
+          }),
+        );
+      }
+      const all = passes.flat();
       result.answers = {
-        overall: answerScores(outcomes),
-        byDoc: scoreGroups(outcomes, (o) => o.doc, answerScores),
-        questions: outcomes,
+        repeat,
+        overall: answerScores(all),
+        byDoc: scoreGroups(all, (o) => o.doc, answerScores),
+        questions: combinePasses(passes).map(({ shown, runs, correctRuns }) => ({
+          ...shown,
+          runs,
+          correctRuns,
+        })),
       };
     }
 

@@ -59,9 +59,13 @@ describe("questions", () => {
   it("ask about a product code and an endpoint that do not exist", () => {
     const all = corpus.map((d) => d.text).join("\n");
     expect(all).not.toContain("HNG-140");
+    expect(all).not.toContain("FST-200");
     expect(all).not.toContain("DELETE /v2/products");
     expect(all.toLowerCase()).not.toContain("graphql");
     expect(all.toLowerCase()).not.toContain("bereavement");
     expect(all.toLowerCase()).not.toContain("dress code");
+    const manual = corpus.find((d) => d.id === "manual")!.text.toLowerCase();
+    expect(manual).not.toContain("overtime");
+    expect(manual).not.toContain("electricity");
   });
 });

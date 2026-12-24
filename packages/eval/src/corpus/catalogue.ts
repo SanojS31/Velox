@@ -1,7 +1,7 @@
 import { between, pick, rupees, seededRandom } from "./random.js";
 
 /**
- * A made-up hardware catalogue: 12 categories of 10 products each. Every product has its own
+ * A made-up hardware catalogue: 12 categories of 30 products each. Every product has its own
  * short section, and the same code numbers repeat across categories (HNG-104, FST-104), which is
  * the case where dense retrieval is known to struggle.
  */
@@ -247,52 +247,95 @@ function roundPrice(value: number): number {
   return Math.round(value / 5) * 5;
 }
 
+/** Product lines added in the second print run. They make the catalogue long and repetitive. */
+const SERIES = [
+  "Pro series",
+  "Value pack",
+  "Grade A",
+  "Export quality",
+  "Site pack",
+  "Trade series",
+];
+
+function makeProduct(
+  random: () => number,
+  category: Category,
+  n: number,
+  names: Set<string>,
+  withSeries: boolean,
+): CatalogueProduct {
+  let name = "";
+  do {
+    const [noun, details] = pick(random, category.items);
+    const detail = pick(random, details);
+    name = `${noun.charAt(0).toUpperCase()}${noun.slice(1)}, ${detail}`;
+    if (withSeries) name += `, ${pick(random, SERIES)}`;
+  } while (names.has(name));
+  names.add(name);
+
+  const reorderLevel = between(random, 2, 12) * 10;
+  return {
+    code: `${category.prefix}-${n}`,
+    category: category.name,
+    name,
+    price: roundPrice(between(random, category.minPrice, category.maxPrice)),
+    unitsSold: between(random, 12, 2400),
+    stock: between(random, 0, 400),
+    reorderLevel,
+    supplier: pick(random, category.suppliers),
+    warehouse: pick(random, WAREHOUSES),
+    leadTimeDays: between(random, 3, 30),
+  };
+}
+
+/** Marks one product of a group as discontinued, replaced by another of the same group. */
+function discontinueOne(random: () => number, group: CatalogueProduct[]): void {
+  const old = group[between(random, 0, group.length - 1)] as CatalogueProduct;
+  let replacement = old;
+  while (replacement === old) replacement = pick(random, group);
+  old.replacedBy = replacement.code;
+  old.stock = 0;
+}
+
+/** Codes from 101 to 130, then 20 more lines per category from 131 to 199. */
 export function catalogueProducts(): CatalogueProduct[] {
   const random = seededRandom(20261224);
   const products: CatalogueProduct[] = [];
+  const namesByCategory = new Map<string, Set<string>>();
 
+  // The first run. Its random sequence must not change, or every product (and question) changes.
   for (const category of CATEGORIES) {
     // Numbers come from one shared pool, so the same number appears in several categories.
     const numbers = new Set<number>();
     while (numbers.size < 10) numbers.add(between(random, 101, 130));
-    const sorted = [...numbers].sort((a, b) => a - b);
-
     const names = new Set<string>();
-    const inCategory: CatalogueProduct[] = [];
-    for (const n of sorted) {
-      let name = "";
-      do {
-        const [noun, details] = pick(random, category.items);
-        const detail = pick(random, details);
-        name = `${noun.charAt(0).toUpperCase()}${noun.slice(1)}, ${detail}`;
-      } while (names.has(name));
-      names.add(name);
-
-      const reorderLevel = between(random, 2, 12) * 10;
-      inCategory.push({
-        code: `${category.prefix}-${n}`,
-        category: category.name,
-        name,
-        price: roundPrice(between(random, category.minPrice, category.maxPrice)),
-        unitsSold: between(random, 12, 2400),
-        stock: between(random, 0, 400),
-        reorderLevel,
-        supplier: pick(random, category.suppliers),
-        warehouse: pick(random, WAREHOUSES),
-        leadTimeDays: between(random, 3, 30),
-      });
-    }
-
-    // One discontinued product per category, replaced by another in the same category.
-    const old = inCategory[between(random, 0, 9)] as CatalogueProduct;
-    let replacement = old;
-    while (replacement === old) replacement = pick(random, inCategory);
-    old.replacedBy = replacement.code;
-    old.stock = 0;
-
-    products.push(...inCategory);
+    namesByCategory.set(category.name, names);
+    const group = [...numbers]
+      .sort((a, b) => a - b)
+      .map((n) => makeProduct(random, category, n, names, false));
+    discontinueOne(random, group);
+    products.push(...group);
   }
-  return products;
+
+  // The second run uses its own random sequence, so adding it left the first run untouched.
+  const more = seededRandom(20261225);
+  for (const category of CATEGORIES) {
+    const numbers = new Set<number>();
+    while (numbers.size < 20) numbers.add(between(more, 131, 199));
+    const names = namesByCategory.get(category.name) as Set<string>;
+    const group = [...numbers]
+      .sort((a, b) => a - b)
+      .map((n) => makeProduct(more, category, n, names, true));
+    discontinueOne(more, group);
+    products.push(...group);
+  }
+
+  const number = (code: string) => Number(code.slice(4));
+  return products.sort(
+    (a, b) =>
+      CATEGORIES.findIndex((c) => c.name === a.category) -
+        CATEGORIES.findIndex((c) => c.name === b.category) || number(a.code) - number(b.code),
+  );
 }
 
 function productSection(p: CatalogueProduct): string {

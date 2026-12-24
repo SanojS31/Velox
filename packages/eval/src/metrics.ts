@@ -172,3 +172,28 @@ export function answerScores(outcomes: readonly AnswerOutcome[]): AnswerScores {
     ),
   };
 }
+
+export interface RepeatedOutcome<T extends AnswerOutcome> {
+  /** A wrong run when there was one, so the report shows what went wrong; otherwise the last run. */
+  shown: T;
+  runs: number;
+  correctRuns: number;
+}
+
+/**
+ * Combines several passes over the same questions. A question that is right in some passes and
+ * wrong in others is flaky: the model, not the pipeline, decided the result.
+ */
+export function combinePasses<T extends AnswerOutcome>(
+  passes: readonly T[][],
+): RepeatedOutcome<T>[] {
+  const byId = new Map<string, T[]>();
+  for (const pass of passes) {
+    for (const outcome of pass) byId.set(outcome.id, [...(byId.get(outcome.id) ?? []), outcome]);
+  }
+  return [...byId.values()].map((runs) => ({
+    shown: runs.find((o) => !o.correct) ?? (runs.at(-1) as T),
+    runs: runs.length,
+    correctRuns: runs.filter((o) => o.correct).length,
+  }));
+}

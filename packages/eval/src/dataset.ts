@@ -12,6 +12,7 @@ export const DOCUMENTS = {
   catalogue: "catalogue.md",
   handbook: "handbook.md",
   api: "api-reference.md",
+  manual: "warehouse-manual.md",
 } as const;
 
 export type DocumentId = keyof typeof DOCUMENTS;
