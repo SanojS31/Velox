@@ -7,7 +7,13 @@ import { NO_ANSWER_TEXT, type ChatEvent } from "@docmind/shared";
 import { loadCorpus, loadQuestions } from "../src/dataset.js";
 import { createCachedEmbedder } from "../src/embedding-cache.js";
 import { cosine } from "../src/memory-index.js";
-import { answerOnce, buildIndex, runAnswers, runRetrieval } from "../src/pipeline.js";
+import {
+  answerOnce,
+  buildIndex,
+  createDropLog,
+  runAnswers,
+  runRetrieval,
+} from "../src/pipeline.js";
 
 /** Bag-of-words vectors: deterministic and offline. Too crude to judge ranking quality. */
 function fakeEmbedder(): EmbeddingProvider & { calls: number } {
@@ -142,7 +148,29 @@ describe("answers", () => {
         ],
       ]),
     );
-    expect(refused.refused).toBe(true);
+    expect(refused).toMatchObject({ refused: true, discarded: "", droppedQuotes: [] });
+
+    // An answer whose quotes all fail is shown, then replaced by the no-answer message.
+    const drops = createDropLog();
+    drops.record({ quote: "left over from an earlier question" });
+    const hidden = await answerOnce(
+      q,
+      retriever,
+      {
+        async *generate() {
+          drops.record({ quote: "Rs 4060 each" });
+          yield { type: "chunk", text: "It costs Rs 4,060." } as ChatEvent;
+          yield { type: "replace", text: NO_ANSWER_TEXT } as ChatEvent;
+          yield { type: "done", citations: [] } as ChatEvent;
+        },
+      },
+      drops.take,
+    );
+    expect(hidden).toMatchObject({
+      refused: true,
+      discarded: "It costs Rs 4,060.",
+      droppedQuotes: ["Rs 4060 each"],
+    });
   });
 
   it("retries a failed answer and waits between questions", async () => {

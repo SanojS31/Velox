@@ -5,7 +5,7 @@ import { createGeminiEmbedder, createGenerator, DEFAULT_CHUNK_OPTIONS } from "@d
 import { DOCUMENTS, fingerprint, loadCorpus, loadQuestions, PACKAGE_DIR } from "./dataset.js";
 import { createCachedEmbedder } from "./embedding-cache.js";
 import { answerScores, retrievalScores, scoreAnswer } from "./metrics.js";
-import { buildIndex, runAnswers, runRetrieval } from "./pipeline.js";
+import { buildIndex, createDropLog, runAnswers, runRetrieval } from "./pipeline.js";
 import { formatReport, scoreGroups, type EvalResult } from "./report.js";
 
 const USAGE = `Usage: pnpm eval [options]
@@ -105,18 +105,25 @@ async function main(): Promise<void> {
     };
 
     if (values.answers) {
-      const generator = createGenerator({ apiKey, model: chatModel });
+      const drops = createDropLog();
+      const generator = createGenerator({ apiKey, model: chatModel, onDroppedQuote: drops.record });
       const runs = await runAnswers(questions, retriever, generator, {
         delayMs,
         retryDelayMs: 20_000,
         retries: 2,
+        takeDropped: drops.take,
         onProgress: (done, total, id) =>
           process.stdout.write(`\rAnswering ${done}/${total} (${id})   `),
       });
       process.stdout.write("\n");
       const outcomes = questions.map((q) => {
         const run = runs.get(q.id)!;
-        return { ...scoreAnswer(q, run), doc: q.doc, answer: run.text };
+        return {
+          ...scoreAnswer(q, run),
+          doc: q.doc,
+          answer: run.text,
+          ...(run.discarded ? { hiddenAnswer: run.discarded } : {}),
+        };
       });
       result.answers = {
         overall: answerScores(outcomes),

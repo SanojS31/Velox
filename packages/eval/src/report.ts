@@ -26,7 +26,7 @@ export interface EvalResult {
   answers?: {
     overall: AnswerScores;
     byDoc: Record<string, AnswerScores>;
-    questions: (AnswerOutcome & { doc: string; answer: string })[];
+    questions: (AnswerOutcome & { doc: string; answer: string; hiddenAnswer?: string })[];
   };
 }
 
@@ -138,6 +138,9 @@ export function formatReport(result: EvalResult, baseline?: EvalResult): string 
     lines.push(
       `  citation precision     ${pct(a.citationPrecision)} ${delta(a.citationPrecision, b?.citationPrecision)}   of ${a.citations} citations`,
     );
+    lines.push(
+      `  quotes dropped         ${String(a.droppedQuotes).padStart(5)}    answers hidden for it: ${a.unverified}`,
+    );
     if (a.failed) lines.push(`  failed after retries   ${a.failed}`);
     const wrong = result.answers.questions.filter((q) => !q.correct);
     if (wrong.length) {
@@ -148,7 +151,11 @@ export function formatReport(result: EvalResult, baseline?: EvalResult): string 
           : !q.answerable
             ? "answered instead of refusing"
             : q.refused
-              ? "refused"
+              ? q.refusalCause === "unverified"
+                ? q.droppedQuotes.length
+                  ? `answer hidden: ${q.droppedQuotes.length} quote(s) failed verification`
+                  : "answer hidden: it had no citations"
+                : "refused: the model found nothing"
               : `missing ${q.missing.map((m) => (Array.isArray(m) ? m.join(" / ") : m)).join(", ")}`;
         lines.push(`  ${q.id.padEnd(8)}${reason}`);
       }

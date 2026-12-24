@@ -100,6 +100,8 @@ describe("answer scores", () => {
     refused: false,
     failed: false,
     citedChunks: [],
+    droppedQuotes: [],
+    discarded: "",
     ...over,
   });
 
@@ -131,6 +133,17 @@ describe("answer scores", () => {
     expect(scoreAnswer(unanswerable, run({ text: "It costs Rs 500." })).correct).toBe(false);
   });
 
+  it("tells a model refusal from an answer hidden for failed quotes", () => {
+    expect(scoreAnswer(answerable, run({ refused: true })).refusalCause).toBe("model");
+    const hidden = scoreAnswer(
+      answerable,
+      run({ refused: true, discarded: "It costs Rs 4,060.", droppedQuotes: ["Rs 4060 each"] }),
+    );
+    expect(hidden).toMatchObject({ refusalCause: "unverified", droppedQuotes: ["Rs 4060 each"] });
+    expect(answerScores([hidden])).toMatchObject({ unverified: 1, droppedQuotes: 1 });
+    expect(scoreAnswer(answerable, run({ text: "Rs 4060 from VBI" })).refusalCause).toBeNull();
+  });
+
   it("never counts a failed generation as correct", () => {
     expect(scoreAnswer(unanswerable, run({ failed: true, refused: true })).correct).toBe(false);
   });
@@ -151,6 +164,8 @@ describe("answer scores", () => {
       falseRefusals: 0.5,
       unanswerable: 2,
       correctRefusals: 0.5,
+      unverified: 0,
+      droppedQuotes: 0,
       failed: 1,
       citations: 1,
       citationPrecision: 1,

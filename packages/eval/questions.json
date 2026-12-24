@@ -393,7 +393,7 @@
       "type": "exact-code",
       "question": "What happens if I call DELETE /v2/orders/{orderId} after the order has been dispatched?",
       "evidence": ["409 ORDER_ALREADY_DISPATCHED"],
-      "mustInclude": ["order_already_dispatched"]
+      "mustInclude": [["order_already_dispatched", "409"]]
     },
     {
       "id": "api-14",

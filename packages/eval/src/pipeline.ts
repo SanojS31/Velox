@@ -75,35 +75,72 @@ export interface AnswerOptions {
   /** Pause before retrying a question whose generation failed. */
   retryDelayMs: number;
   retries: number;
+  /** Returns the quotes the generator dropped since it was last called (see createDropLog). */
+  takeDropped?: () => string[];
   sleep?: (ms: number) => Promise<void>;
   onProgress?: (done: number, total: number, id: string) => void;
 }
 
 const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+/**
+ * Collects the quotes a generator drops. Pass `record` as the generator's onDroppedQuote, and
+ * `take` to answerOnce, which reads the quotes dropped while it ran.
+ */
+export function createDropLog() {
+  let quotes: string[] = [];
+  return {
+    record: (dropped: { quote: string }) => void quotes.push(dropped.quote),
+    take: () => {
+      const taken = quotes;
+      quotes = [];
+      return taken;
+    },
+  };
+}
+
 /** Asks one question the way the chat does, and collects what the user would see. */
 export async function answerOnce(
   q: EvalQuestion,
   retriever: Retriever,
   generator: Generator,
+  takeDropped: () => string[] = () => [],
 ): Promise<AnswerRun> {
   const chunks: RetrievedChunk[] = await retriever.retrieve(q.question, EVAL_USER, q.doc, {
     topK: ANSWER_TOP_K,
   });
   if (chunks.length === 0) {
-    return { text: NO_ANSWER_TEXT, refused: true, failed: false, citedChunks: [] };
+    return {
+      text: NO_ANSWER_TEXT,
+      refused: true,
+      failed: false,
+      citedChunks: [],
+      droppedQuotes: [],
+      discarded: "",
+    };
   }
+  takeDropped(); // forget anything left over from an earlier question
   const byId = new Map(chunks.map((c) => [c.chunkId, c.text]));
   let text = "";
   let failed = false;
+  let discarded = "";
   const citedChunks: string[] = [];
   for await (const event of generator.generate(q.question, chunks, q.doc)) {
     if (event.type === "chunk") text += event.text;
-    else if (event.type === "replace") text = event.text;
-    else if (event.type === "citation") citedChunks.push(byId.get(event.chunkId) ?? "");
+    else if (event.type === "replace") {
+      discarded = text;
+      text = event.text;
+    } else if (event.type === "citation") citedChunks.push(byId.get(event.chunkId) ?? "");
     else if (event.type === "error") failed = true;
   }
-  return { text, refused: !failed && text.trim() === NO_ANSWER_TEXT, failed, citedChunks };
+  return {
+    text,
+    refused: !failed && text.trim() === NO_ANSWER_TEXT,
+    failed,
+    citedChunks,
+    droppedQuotes: takeDropped(),
+    discarded,
+  };
 }
 
 export async function runAnswers(
@@ -116,10 +153,10 @@ export async function runAnswers(
   const results = new Map<string, AnswerRun>();
   for (const [i, q] of questions.entries()) {
     if (i > 0) await sleep(options.delayMs);
-    let run = await answerOnce(q, retriever, generator);
+    let run = await answerOnce(q, retriever, generator, options.takeDropped);
     for (let attempt = 0; run.failed && attempt < options.retries; attempt++) {
       await sleep(options.retryDelayMs);
-      run = await answerOnce(q, retriever, generator);
+      run = await answerOnce(q, retriever, generator, options.takeDropped);
     }
     results.set(q.id, run);
     options.onProgress?.(i + 1, questions.length, q.id);

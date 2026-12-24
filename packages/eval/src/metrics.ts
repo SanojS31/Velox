@@ -74,6 +74,21 @@ export interface AnswerRun {
   failed: boolean;
   /** The text of the chunk each verified citation points to. */
   citedChunks: string[];
+  /** Quotes the app removed because they are not in their source. */
+  droppedQuotes: string[];
+  /** Text that was shown and then replaced by the no-answer message, if any. */
+  discarded: string;
+}
+
+/**
+ * Why the user saw the no-answer message: the model said it found nothing, or it answered but no
+ * quote survived verification, so the app hid the answer.
+ */
+export type RefusalCause = "model" | "unverified";
+
+export function refusalCause(run: AnswerRun): RefusalCause | null {
+  if (!run.refused) return null;
+  return run.discarded.trim() || run.droppedQuotes.length ? "unverified" : "model";
 }
 
 export interface AnswerOutcome {
@@ -82,11 +97,13 @@ export interface AnswerOutcome {
   /** Answerable: every requirement met. Unanswerable: the app declined to answer. */
   correct: boolean;
   refused: boolean;
+  refusalCause: RefusalCause | null;
   failed: boolean;
   missing: Requirement[];
   citations: number;
   /** Citations whose chunk holds some of the question's evidence. */
   supportedCitations: number;
+  droppedQuotes: string[];
 }
 
 export function scoreAnswer(question: EvalQuestion, run: AnswerRun): AnswerOutcome {
@@ -107,10 +124,12 @@ export function scoreAnswer(question: EvalQuestion, run: AnswerRun): AnswerOutco
     answerable,
     correct,
     refused: run.refused,
+    refusalCause: refusalCause(run),
     failed: run.failed,
     missing: answerable && run.refused ? question.mustInclude : missing,
     citations: run.citedChunks.length,
     supportedCitations,
+    droppedQuotes: run.droppedQuotes,
   };
 }
 
@@ -123,6 +142,10 @@ export interface AnswerScores {
   unanswerable: number;
   /** Share of unanswerable questions the app correctly declined. */
   correctRefusals: number;
+  /** Answers hidden because no quote survived verification. */
+  unverified: number;
+  /** Quotes removed because they were not in their source. */
+  droppedQuotes: number;
   failed: number;
   citations: number;
   /** Share of citations on answerable questions that point to a chunk with the evidence. */
@@ -139,6 +162,8 @@ export function answerScores(outcomes: readonly AnswerOutcome[]): AnswerScores {
     falseRefusals: share(answerable.filter((o) => o.refused).length, answerable.length),
     unanswerable: unanswerable.length,
     correctRefusals: share(unanswerable.filter((o) => o.correct).length, unanswerable.length),
+    unverified: outcomes.filter((o) => o.refusalCause === "unverified").length,
+    droppedQuotes: outcomes.reduce((sum, o) => sum + o.droppedQuotes.length, 0),
     failed: outcomes.filter((o) => o.failed).length,
     citations: cited,
     citationPrecision: share(
