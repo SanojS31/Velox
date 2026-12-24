@@ -14,6 +14,8 @@ export interface GeneratorOptions {
   onDroppedQuote?: (dropped: DroppedQuote & { documentId: string }) => void;
   /** Called for every piece of broken marker syntax that was removed from an answer. */
   onLeftoverMarker?: (leftover: { text: string; documentId: string }) => void;
+  /** Called when Gemini fails. By default the error is logged to the console. */
+  onError?: (err: unknown) => void;
 }
 
 export interface GenerateContext {
@@ -85,8 +87,12 @@ export function createGenerator(options: GeneratorOptions): Generator {
           yield event;
         }
       } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        console.error("[generator] Gemini error:", msg, err);
+        if (options.onError) {
+          options.onError(err);
+        } else {
+          const msg = err instanceof Error ? err.message : String(err);
+          console.error("[generator] Gemini error:", msg, err);
+        }
         yield { type: "error", message: "Failed to generate answer" };
         yield { type: "done", citations: groupCitations(verified) };
       }

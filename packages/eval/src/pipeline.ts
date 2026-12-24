@@ -78,6 +78,8 @@ export interface AnswerOptions {
   /** Pause before retrying a question whose generation failed. */
   retryDelayMs: number;
   retries: number;
+  /** When it returns true, no more questions are asked and the answers so far are returned. */
+  shouldStop?: () => boolean;
   /** Returns the quotes the generator dropped since it was last called (see createDropLog). */
   takeDropped?: () => string[];
   sleep?: (ms: number) => Promise<void>;
@@ -154,13 +156,16 @@ export async function runAnswers(
 ): Promise<Map<string, AnswerRun>> {
   const sleep = options.sleep ?? defaultSleep;
   const results = new Map<string, AnswerRun>();
+  const stop = options.shouldStop ?? (() => false);
   for (const [i, q] of questions.entries()) {
+    if (stop()) break;
     if (i > 0) await sleep(options.delayMs);
     let run = await answerOnce(q, retriever, generator, options.takeDropped);
-    for (let attempt = 0; run.failed && attempt < options.retries; attempt++) {
+    for (let attempt = 0; run.failed && attempt < options.retries && !stop(); attempt++) {
       await sleep(options.retryDelayMs);
       run = await answerOnce(q, retriever, generator, options.takeDropped);
     }
+    if (stop()) break; // this answer failed because of the stop, so it is not a result
     results.set(q.id, run);
     options.onProgress?.(i + 1, questions.length, q.id);
   }

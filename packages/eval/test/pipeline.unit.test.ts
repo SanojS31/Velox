@@ -239,4 +239,31 @@ describe("answers", () => {
     expect(waits).toEqual([500, 100]);
     expect(generator.calls).toBe(3);
   });
+
+  it("stops asking once told to, without counting the failed answer", async () => {
+    const { retriever } = await buildIndex(corpus, fakeEmbedder());
+    let stop = false;
+    const generator = {
+      calls: 0,
+      async *generate() {
+        generator.calls += 1;
+        if (generator.calls === 2) {
+          stop = true;
+          yield { type: "error", message: "quota" } as ChatEvent;
+        } else {
+          yield { type: "chunk", text: "fine" } as ChatEvent;
+        }
+        yield { type: "done", citations: [] } as ChatEvent;
+      },
+    };
+    const runs = await runAnswers(questions.slice(0, 4), retriever, generator, {
+      delayMs: 0,
+      retryDelayMs: 0,
+      retries: 2,
+      shouldStop: () => stop,
+      sleep: async () => undefined,
+    });
+    expect([...runs.keys()]).toEqual([questions[0]!.id]);
+    expect(generator.calls).toBe(2);
+  });
 });

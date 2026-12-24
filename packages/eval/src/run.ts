@@ -4,6 +4,7 @@ import { parseArgs } from "node:util";
 import { createGeminiEmbedder, createGenerator, DEFAULT_CHUNK_OPTIONS } from "@docmind/ai-rag";
 import { DOCUMENTS, fingerprint, loadCorpus, loadQuestions, PACKAGE_DIR } from "./dataset.js";
 import { createCachedEmbedder } from "./embedding-cache.js";
+import { isDailyQuota, retryHint } from "./quota.js";
 import { answerScores, combinePasses, retrievalScores, scoreAnswer } from "./metrics.js";
 import { buildIndex, createDropLog, runAnswers, runRetrieval } from "./pipeline.js";
 import { formatReport, scoreGroups, type EvalResult, type ScoredAnswer } from "./report.js";
@@ -118,19 +119,32 @@ async function main(): Promise<void> {
 
     if (values.answers) {
       const drops = createDropLog();
-      const generator = createGenerator({ apiKey, model: chatModel, onDroppedQuote: drops.record });
+      let quotaMessage = "";
+      let lastError = "";
+      const generator = createGenerator({
+        apiKey,
+        model: chatModel,
+        onDroppedQuote: drops.record,
+        onError: (err) => {
+          lastError = err instanceof Error ? err.message : String(err);
+          if (isDailyQuota(err)) quotaMessage = retryHint(lastError) || "Try again tomorrow.";
+        },
+      });
       const passes: ScoredAnswer[][] = [];
-      for (let pass = 1; pass <= repeat; pass++) {
+      for (let pass = 1; pass <= repeat && !quotaMessage; pass++) {
         const label = repeat > 1 ? `Answering, pass ${pass} of ${repeat}:` : "Answering";
         const runs = await runAnswers(questions, retriever, generator, {
           delayMs,
           retryDelayMs: 20_000,
           retries: 2,
           takeDropped: drops.take,
+          shouldStop: () => quotaMessage !== "",
           onProgress: (done, total, id) =>
             process.stdout.write(`\r${label} ${done}/${total} (${id})   `),
         });
         process.stdout.write("\n");
+        // A pass cut short by the quota is left out, so every question counts the same times.
+        if (runs.size < questions.length) break;
         passes.push(
           questions.map((q) => {
             const run = runs.get(q.id)!;
@@ -143,17 +157,35 @@ async function main(): Promise<void> {
           }),
         );
       }
-      const all = passes.flat();
-      result.answers = {
-        repeat,
-        overall: answerScores(all),
-        byDoc: scoreGroups(all, (o) => o.doc, answerScores),
-        questions: combinePasses(passes).map(({ shown, runs, correctRuns }) => ({
-          ...shown,
-          runs,
-          correctRuns,
-        })),
-      };
+      if (quotaMessage) {
+        console.error(
+          `\nStopped: the daily request limit for ${chatModel} is used up. ${quotaMessage}`,
+        );
+        console.error(
+          passes.length
+            ? `Keeping the ${passes.length} complete pass(es); the cut-short pass is left out.`
+            : "No pass was complete, so no answer scores are reported.",
+        );
+        if (values["update-baseline"]) {
+          console.error("The baseline was not updated, because the run is incomplete.");
+          values["update-baseline"] = false;
+        }
+      } else if (lastError && passes.length === 0) {
+        console.error(`Last Gemini error: ${lastError.slice(0, 300)}`);
+      }
+      if (passes.length) {
+        const all = passes.flat();
+        result.answers = {
+          repeat: passes.length,
+          overall: answerScores(all),
+          byDoc: scoreGroups(all, (o) => o.doc, answerScores),
+          questions: combinePasses(passes).map(({ shown, runs, correctRuns }) => ({
+            ...shown,
+            runs,
+            correctRuns,
+          })),
+        };
+      }
     }
 
     const baseline = existsSync(BASELINE_FILE)
