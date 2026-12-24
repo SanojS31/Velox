@@ -1,9 +1,16 @@
-import type { RetrieverDeps } from "@docmind/ai-rag";
+import {
+  bm25DocumentVector,
+  bm25Idf,
+  chunkEmbeddingText,
+  type RetrieverDeps,
+  type SparseVector,
+} from "@docmind/ai-rag";
 import type { ChunkDraft } from "@docmind/shared";
 
 interface StoredChunk {
   draft: ChunkDraft;
   vector: number[];
+  sparse: Map<number, number>;
 }
 
 function dot(a: readonly number[], b: readonly number[]): number {
@@ -25,7 +32,8 @@ export function cosine(a: readonly number[], b: readonly number[]): number {
 /**
  * Stands in for Qdrant and MongoDB during the evaluation, so it needs no running services. It
  * searches every chunk of a document exactly; with a few dozen chunks per document, Qdrant's
- * approximate index returns the same results.
+ * approximate index returns the same results. Keyword search scores BM25 with term frequencies
+ * counted over every chunk in the index, as Qdrant's `idf` modifier counts over the collection.
  */
 export function createMemoryIndex() {
   const documents = new Map<string, StoredChunk[]>();
@@ -38,7 +46,14 @@ export function createMemoryIndex() {
       }
       documents.set(
         documentId,
-        drafts.map((draft, i) => ({ draft, vector: vectors[i] as number[] })),
+        drafts.map((draft, i) => {
+          const sparse = bm25DocumentVector(chunkEmbeddingText(draft));
+          return {
+            draft,
+            vector: vectors[i] as number[],
+            sparse: new Map(sparse.indices.map((id, n) => [id, sparse.values[n] as number])),
+          };
+        }),
       );
     },
 
@@ -46,9 +61,12 @@ export function createMemoryIndex() {
       return documents.get(documentId)?.length ?? 0;
     },
 
-    /** The storage half of a retriever. The user id is ignored: the evaluation has one user. */
-    retrieverDeps(): Omit<RetrieverDeps, "embedder"> {
-      return {
+    /**
+     * The storage half of a retriever. The user id is ignored: the evaluation has one user. With
+     * `hybrid`, keyword search is included, so the retriever fuses both rankings.
+     */
+    retrieverDeps(hybrid = false): Omit<RetrieverDeps, "embedder"> {
+      const deps: Omit<RetrieverDeps, "embedder"> = {
         async search(vector, { documentId, topK }) {
           const chunks = documents.get(documentId) ?? [];
           return chunks
@@ -57,6 +75,28 @@ export function createMemoryIndex() {
               score: cosine(vector, c.vector),
               payload: { chunkIndex: c.draft.chunkIndex },
             }))
+            .sort((a, b) => b.score - a.score || a.payload.chunkIndex - b.payload.chunkIndex)
+            .slice(0, topK);
+        },
+        async searchSparse(query: SparseVector, { documentId, topK }) {
+          const all = [...documents.values()].flat();
+          const idf = new Map(
+            query.indices.map((id) => [
+              id,
+              bm25Idf(all.filter((c) => c.sparse.has(id)).length, all.length),
+            ]),
+          );
+          return (documents.get(documentId) ?? [])
+            .map((c) => ({
+              id: `${documentId}:${c.draft.chunkIndex}`,
+              score: query.indices.reduce(
+                (sum, id, n) =>
+                  sum + (query.values[n] as number) * (idf.get(id) ?? 0) * (c.sparse.get(id) ?? 0),
+                0,
+              ),
+              payload: { chunkIndex: c.draft.chunkIndex },
+            }))
+            .filter((r) => r.score > 0)
             .sort((a, b) => b.score - a.score || a.payload.chunkIndex - b.payload.chunkIndex)
             .slice(0, topK);
         },
@@ -78,6 +118,8 @@ export function createMemoryIndex() {
             }));
         },
       };
+      if (!hybrid) delete deps.searchSparse;
+      return deps;
     },
   };
 }

@@ -6,6 +6,8 @@ export interface EvalConfig {
   embeddingModel: string;
   dimensions: number;
   chatModel: string | null;
+  /** Missing in results saved before hybrid search existed, which were dense. */
+  retrieval?: "dense" | "hybrid";
   chunk: ChunkOptions;
   retrievalTopK: number;
   /** Fingerprints of the corpus and the questions. */
@@ -99,7 +101,7 @@ export function formatReport(result: EvalResult, baseline?: EvalResult): string 
   const base = baseline && !why ? baseline : undefined;
 
   lines.push(
-    `Velox evaluation: ${config.embeddingModel} at ${config.dimensions} dimensions, chunks of ${config.chunk.targetTokens} tokens`,
+    `Velox evaluation: ${config.retrieval ?? "dense"} retrieval, ${config.embeddingModel} at ${config.dimensions} dimensions, chunks of ${config.chunk.targetTokens} tokens`,
   );
   lines.push(
     `Chunks per document: ${Object.entries(result.chunks)
@@ -110,7 +112,7 @@ export function formatReport(result: EvalResult, baseline?: EvalResult): string 
     lines.push(
       why
         ? `Not compared with the baseline: ${why}.`
-        : `Changes are against the baseline from ${baseline.createdAt.slice(0, 10)}, in percentage points.`,
+        : `Changes are against the ${baseline.config.retrieval ?? "dense"} baseline from ${baseline.createdAt.slice(0, 10)}, in percentage points.`,
     );
   }
 

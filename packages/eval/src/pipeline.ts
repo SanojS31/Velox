@@ -28,10 +28,13 @@ export async function chunkDocument(
   return chunkBlocks(parsed.blocks, options);
 }
 
+export type RetrievalMode = "dense" | "hybrid";
+
 export async function buildIndex(
   docs: readonly CorpusDocument[],
   embedder: EmbeddingProvider,
   options: ChunkOptions = DEFAULT_CHUNK_OPTIONS,
+  mode: RetrievalMode = "dense",
 ) {
   const index = createMemoryIndex();
   for (const doc of docs) {
@@ -39,7 +42,7 @@ export async function buildIndex(
     const vectors = await embedder.embedDocuments(drafts.map(chunkEmbeddingText));
     index.add(doc.id, drafts, vectors);
   }
-  const retriever = createRetriever({ embedder, ...index.retrieverDeps() });
+  const retriever = createRetriever({ embedder, ...index.retrieverDeps(mode === "hybrid") });
   return { index, retriever };
 }
 

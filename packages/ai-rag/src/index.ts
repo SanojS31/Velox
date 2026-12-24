@@ -6,3 +6,4 @@ export * from "./prompt.js";
 export * from "./retriever.js";
 export * from "./history.js";
 export * from "./rewriter.js";
+export * from "./sparse.js";

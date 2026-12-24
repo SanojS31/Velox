@@ -1,5 +1,6 @@
 import type { PageSpan } from "@docmind/shared";
 import type { EmbeddingProvider } from "./embeddings.js";
+import { bm25QueryVector, reciprocalRankFusion, type SparseVector } from "./sparse.js";
 
 export interface RetrievedChunk {
   chunkId: string;
@@ -32,12 +33,21 @@ export interface SearchResult {
   payload: Record<string, unknown>;
 }
 
+export interface SearchScope {
+  userId: string;
+  documentId: string;
+  ingestionVersion: number;
+  topK: number;
+}
+
 export interface RetrieverDeps {
   embedder: EmbeddingProvider;
-  search(
-    vector: number[],
-    opts: { userId: string; documentId: string; ingestionVersion: number; topK: number },
-  ): Promise<SearchResult[]>;
+  search(vector: number[], opts: SearchScope): Promise<SearchResult[]>;
+  /**
+   * Keyword (BM25) search. When it is given, retrieval is hybrid: both searches run and their
+   * rankings are merged with reciprocal rank fusion.
+   */
+  searchSparse?(vector: SparseVector, opts: SearchScope): Promise<SearchResult[]>;
   getActiveVersion(documentId: string): Promise<number | null>;
   getChunks(
     documentId: string,
@@ -56,8 +66,23 @@ export interface RetrieverDeps {
   >;
 }
 
+/** Each search in hybrid mode returns this many times topK candidates for the fusion. */
+export const HYBRID_CANDIDATE_FACTOR = 4;
+
 export function createRetriever(deps: RetrieverDeps): Retriever {
-  const { embedder, search, getActiveVersion, getChunks } = deps;
+  const { embedder, search, searchSparse, getActiveVersion, getChunks } = deps;
+
+  async function rank(query: string, queryVector: number[], scope: SearchScope) {
+    if (!searchSparse) return search(queryVector, scope);
+    const candidates = { ...scope, topK: Math.max(20, scope.topK * HYBRID_CANDIDATE_FACTOR) };
+    const [dense, sparse] = await Promise.all([
+      search(queryVector, candidates),
+      searchSparse(bm25QueryVector(query), candidates),
+    ]);
+    return reciprocalRankFusion([dense, sparse])
+      .slice(0, scope.topK)
+      .map(({ item, score }) => ({ ...item, score }));
+  }
 
   return {
     async retrieve(query, userId, documentId, options) {
@@ -66,7 +91,7 @@ export function createRetriever(deps: RetrieverDeps): Retriever {
       const activeVersion = await getActiveVersion(documentId);
       if (activeVersion === null) return [];
 
-      const results = await search(queryVector, {
+      const results = await rank(query, queryVector, {
         userId,
         documentId,
         ingestionVersion: activeVersion,

@@ -11,6 +11,7 @@ import { formatReport, scoreGroups, type EvalResult, type ScoredAnswer } from ".
 const USAGE = `Usage: pnpm eval [options]
 
   --answers          also generate answers and score them (uses the chat model; slower)
+  --hybrid           keyword (BM25) and vector search merged with rank fusion, instead of vectors only
   --doc <id>         only one document: ${Object.keys(DOCUMENTS).join(", ")}
   --top-k <n>        chunks to retrieve when ranking (default 10)
   --repeat <n>       with --answers, ask every question n times to find flaky answers (default 1)
@@ -31,6 +32,7 @@ async function main(): Promise<void> {
   const { values } = parseArgs({
     options: {
       answers: { type: "boolean", default: false },
+      hybrid: { type: "boolean", default: false },
       doc: { type: "string" },
       "top-k": { type: "string", default: "10" },
       delay: { type: "string", default: "4500" },
@@ -86,7 +88,8 @@ async function main(): Promise<void> {
 
   try {
     console.log(`Indexing ${corpus.length} documents...`);
-    const { index, retriever } = await buildIndex(corpus, embedder, chunk);
+    const mode = values.hybrid ? "hybrid" : "dense";
+    const { index, retriever } = await buildIndex(corpus, embedder, chunk, mode);
 
     console.log(`Retrieving for ${questions.length} questions...`);
     const retrieval = await runRetrieval(questions, retriever, topK);
@@ -98,6 +101,7 @@ async function main(): Promise<void> {
         embeddingModel: embedder.model,
         dimensions: embedder.dimensions,
         chatModel: values.answers ? chatModel : null,
+        retrieval: mode,
         chunk,
         retrievalTopK: topK,
         corpus: fingerprint(...corpus.map((d) => d.text)),

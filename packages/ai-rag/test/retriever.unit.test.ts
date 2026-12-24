@@ -150,4 +150,30 @@ describe("createRetriever", () => {
       expect.objectContaining({ userId: "user42", documentId: "doc99" }),
     );
   });
+
+  it("merges keyword and vector rankings when keyword search is available", async () => {
+    const search = vi.fn().mockResolvedValue([
+      { id: "a", score: 0.9, payload: { chunkIndex: 0 } },
+      { id: "b", score: 0.8, payload: { chunkIndex: 1 } },
+    ]);
+    const searchSparse = vi.fn().mockResolvedValue([
+      { id: "c", score: 7, payload: { chunkIndex: 2 } },
+      { id: "b", score: 5, payload: { chunkIndex: 1 } },
+    ]);
+    const retriever = createRetriever(makeDeps({ search, searchSparse }));
+    const result = await retriever.retrieve("VLV-103 price", "user1", "doc1", { topK: 2 });
+
+    // b is ranked by both searches, so it comes first; a and c tie and a wins on dense order.
+    expect(result.map((r) => r.chunkIndex)).toEqual([1, 0]);
+    // Each search is asked for a larger pool than topK, filtered to the same document.
+    expect(search.mock.calls[0]![1]).toMatchObject({ documentId: "doc1", topK: 20 });
+    expect(searchSparse.mock.calls[0]![1]).toMatchObject({ documentId: "doc1", topK: 20 });
+    expect(searchSparse.mock.calls[0]![0].values.every((v: number) => v === 1)).toBe(true);
+  });
+
+  it("stays dense-only when no keyword search is given", async () => {
+    const deps = makeDeps();
+    await createRetriever(deps).retrieve("q", "user1", "doc1", { topK: 3 });
+    expect((deps.search as ReturnType<typeof vi.fn>).mock.calls[0]![1].topK).toBe(3);
+  });
 });

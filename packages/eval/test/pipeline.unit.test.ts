@@ -7,6 +7,7 @@ import { NO_ANSWER_TEXT, type ChatEvent } from "@docmind/shared";
 import { loadCorpus, loadQuestions } from "../src/dataset.js";
 import { createCachedEmbedder } from "../src/embedding-cache.js";
 import { cosine } from "../src/memory-index.js";
+import { retrievalScores } from "../src/metrics.js";
 import {
   answerOnce,
   buildIndex,
@@ -72,6 +73,25 @@ describe("retrieval over the corpus", () => {
         run.id,
       ).toBe(true);
     }
+  });
+});
+
+describe("hybrid retrieval", () => {
+  it("ranks evidence for code questions higher than the same vectors alone", async () => {
+    const codeQuestions = questions.filter(
+      (q) => q.type === "exact-code" || q.type === "multi-part",
+    );
+    const mrr = async (mode: "dense" | "hybrid") => {
+      const { retriever } = await buildIndex(corpus, fakeEmbedder(), undefined, mode);
+      return retrievalScores(await runRetrieval(codeQuestions, retriever, 10)).mrr;
+    };
+    expect(await mrr("hybrid")).toBeGreaterThan(await mrr("dense"));
+  });
+
+  it("leaves dense mode without keyword search", async () => {
+    const { index } = await buildIndex(corpus.slice(0, 1), fakeEmbedder());
+    expect(index.retrieverDeps().searchSparse).toBeUndefined();
+    expect(index.retrieverDeps(true).searchSparse).toBeTypeOf("function");
   });
 });
 
