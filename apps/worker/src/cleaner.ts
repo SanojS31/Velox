@@ -1,4 +1,6 @@
 import {
+  ChatMessage,
+  Conversation,
   Document,
   DocumentChunk,
   IngestionRun,
@@ -33,6 +35,8 @@ export function createCleaner({ vectors, storage, logger }: CleanerDeps) {
 
     await DocumentChunk.deleteMany({ documentId });
     await IngestionRun.deleteMany({ documentId });
+    await ChatMessage.deleteMany({ documentId });
+    await Conversation.deleteMany({ documentId });
     await Document.deleteOne({ _id: documentId, userId });
 
     log.info("document cleaned up");

@@ -6,6 +6,7 @@ import { pinoHttp } from "pino-http";
 import {
   createGeminiEmbedder,
   createGenerator,
+  createQuestionRewriter,
   createRetriever,
   type Generator,
   type Retriever,
@@ -29,9 +30,13 @@ import { requestId } from "./middleware/request-id.js";
 import { createAuthRouter } from "./modules/auth/auth.routes.js";
 import { createAuthService } from "./modules/auth/auth.service.js";
 import { createChatRouter } from "./modules/chat/chat.routes.js";
+import { createConversationsRouter } from "./modules/conversations/conversations.routes.js";
+import { createConversationsService } from "./modules/conversations/conversations.service.js";
 import { createDocumentsRouter } from "./modules/documents/documents.routes.js";
 import { createDocumentsService } from "./modules/documents/documents.service.js";
 import { createHealthRouter } from "./modules/health/health.routes.js";
+import { createProfileRouter } from "./modules/profile/profile.routes.js";
+import { createProfileService } from "./modules/profile/profile.service.js";
 
 export interface AppDeps {
   config: Config;
@@ -95,12 +100,25 @@ export function createApp({
     }),
   );
   api.use(
+    "/profile",
+    createProfileRouter({
+      config,
+      service: createProfileService({ config, storage, logger }),
+      limiters: allLimiters,
+    }),
+  );
+  api.use(
     "/documents",
     createDocumentsRouter({
       config,
       service: createDocumentsService({ config, storage, queue, cleanupQueue, logger }),
       limiters: allLimiters,
     }),
+  );
+
+  api.use(
+    "/conversations",
+    createConversationsRouter({ config, service: createConversationsService() }),
   );
 
   if (vectors || retriever) {
@@ -154,6 +172,15 @@ export function createApp({
           logger.debug(leftover, "removed broken citation syntax from an answer"),
       });
 
+    // Follow-up questions are rewritten by the model, except in tests that bring a fake generator.
+    const rewriter = generator
+      ? undefined
+      : createQuestionRewriter({
+          apiKey: config.gemini.apiKey,
+          model: config.gemini.chatModel,
+          onError: (err) => logger.warn({ err }, "question rewrite failed; using it as typed"),
+        });
+
     api.use(
       "/chat",
       createChatRouter({
@@ -161,6 +188,7 @@ export function createApp({
         limiters: allLimiters,
         retriever: chatRetriever,
         generator: chatGenerator,
+        rewriter,
         logger,
       }),
     );

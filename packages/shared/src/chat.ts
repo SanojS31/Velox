@@ -27,6 +27,8 @@ export interface CitationGroup {
  * Events streamed by `POST /api/v1/chat`. Each one is sent as
  * `event: <type>\ndata: <the event as JSON>\n\n`.
  *
+ * - `conversation`: always first. The conversation the question and answer are saved in, new or
+ *   existing; a question sent without a conversationId starts a new one.
  * - `chunk`: append `text` to the answer. Verified citations appear in it as `[n]`.
  * - `citation`: a verified quote, sent just before the chunk with its `[n]`. The nth `citation`
  *   with a given index belongs to the nth `[index]` in the answer. The index is the passage's number
@@ -38,8 +40,34 @@ export interface CitationGroup {
  *   appearance, and is empty when there is no reliable answer.
  */
 export type ChatEvent =
+  | { type: "conversation"; id: string; title: string }
   | { type: "chunk"; text: string }
   | ({ type: "citation" } & Citation)
   | { type: "replace"; text: string }
   | { type: "error"; message: string }
   | { type: "done"; citations: CitationGroup[] };
+
+/** Longest conversation title. New conversations are named after their first question. */
+export const CONVERSATION_TITLE_MAX = 80;
+/** Earlier messages sent to the model with a follow-up question (3 questions and answers). */
+export const CHAT_HISTORY_MESSAGES = 6;
+
+export interface ConversationSummary {
+  id: string;
+  documentId: string;
+  title: string;
+  messageCount: number;
+  lastMessageAt: string;
+  createdAt: string;
+}
+
+/** A saved question or answer. Answers keep their verified citations, one per [n] in order. */
+export interface StoredChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  citations: Citation[];
+  /** "error" when the answer failed; its content may then be empty or partial. */
+  status: "complete" | "error";
+  createdAt: string;
+}

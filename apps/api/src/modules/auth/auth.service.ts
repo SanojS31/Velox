@@ -18,6 +18,7 @@ import {
   signAccessToken,
 } from "./tokens.js";
 import type { SessionTokens } from "./cookies.js";
+import { toPublicUser, type UserLike } from "../profile/public-user.js";
 
 export interface SessionContext {
   ip?: string;
@@ -26,16 +27,6 @@ export interface SessionContext {
 
 export interface Session extends SessionTokens {
   user: PublicUser;
-}
-
-interface UserLike {
-  id: string;
-  email: string;
-  createdAt: Date;
-}
-
-function toPublicUser(user: UserLike): PublicUser {
-  return { id: user.id, email: user.email, createdAt: user.createdAt.toISOString() };
 }
 
 function isDuplicateKeyError(err: unknown): boolean {
@@ -68,7 +59,12 @@ export function createAuthService(config: Config, logger: Logger) {
       signAccessToken(config, user.id),
       issueRefreshToken(user.id, familyId, ctx),
     ]);
-    return { user: toPublicUser(user), accessToken, refreshToken, csrfToken: generateCsrfToken() };
+    return {
+      user: toPublicUser(user, config.demoEmails),
+      accessToken,
+      refreshToken,
+      csrfToken: generateCsrfToken(),
+    };
   }
 
   async function revokeFamily(familyId: string): Promise<void> {
@@ -89,7 +85,11 @@ export function createAuthService(config: Config, logger: Logger) {
       }
       const passwordHash = await hashPassword(input.password);
       try {
-        const user = await User.create({ email: input.email, passwordHash });
+        const user = await User.create({
+          email: input.email,
+          passwordHash,
+          name: input.name ?? null,
+        });
         return await buildSession(user, randomUUID(), ctx);
       } catch (err) {
         // Two simultaneous sign-ups: the unique index decides the winner.
@@ -164,7 +164,7 @@ export function createAuthService(config: Config, logger: Logger) {
     async getUser(userId: string): Promise<PublicUser> {
       const user = isObjectId(userId) ? await User.findById(userId) : null;
       if (!user) throw new AppError(401, ERROR_CODES.UNAUTHENTICATED, "Authentication required");
-      return toPublicUser(user);
+      return toPublicUser(user, config.demoEmails);
     },
   };
 }

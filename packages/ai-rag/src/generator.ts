@@ -1,6 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import type { ChatEvent, Citation } from "@docmind/shared";
 import { groupCitations, streamWithCitations, type DroppedQuote } from "./citations.js";
+import { formatHistory, type HistoryTurn } from "./history.js";
 import { buildContextBlock, buildSystemPrompt } from "./prompt.js";
 import type { RetrievedChunk } from "./retriever.js";
 
@@ -15,12 +16,37 @@ export interface GeneratorOptions {
   onLeftoverMarker?: (leftover: { text: string; documentId: string }) => void;
 }
 
+export interface GenerateContext {
+  /** Earlier questions and answers in the conversation, oldest first. */
+  history?: readonly HistoryTurn[];
+  /** The question rewritten to stand on its own, when it differs from what the user typed. */
+  standaloneQuestion?: string;
+}
+
 export interface Generator {
   generate(
     question: string,
     chunks: RetrievedChunk[],
     documentId: string,
+    context?: GenerateContext,
   ): AsyncGenerator<ChatEvent, void, unknown>;
+}
+
+/** The user turn sent to the model: earlier conversation, sources, then the question. */
+export function buildUserContent(
+  question: string,
+  contextBlock: string,
+  context: GenerateContext = {},
+): string {
+  const parts: string[] = [];
+  const history = context.history?.length ? formatHistory(context.history) : "";
+  if (history) parts.push(`CONVERSATION SO FAR:\n${history}`);
+  parts.push(`SOURCES:\n${contextBlock}`);
+  let q = `QUESTION: ${question}`;
+  const standalone = context.standaloneQuestion?.trim();
+  if (standalone && standalone !== question.trim()) q += `\n(In full: ${standalone})`;
+  parts.push(q);
+  return parts.join("\n\n");
 }
 
 async function* textOf(stream: AsyncIterable<{ text?: string }>): AsyncGenerator<string> {
@@ -37,7 +63,7 @@ export function createGenerator(options: GeneratorOptions): Generator {
   const model = options.model ?? "gemini-3.5-flash-lite";
 
   return {
-    async *generate(question, chunks, documentId) {
+    async *generate(question, chunks, documentId, context) {
       const verified: Citation[] = [];
       try {
         const contextBlock = buildContextBlock(chunks.map((c, i) => ({ ...c, index: i + 1 })));
@@ -45,7 +71,7 @@ export function createGenerator(options: GeneratorOptions): Generator {
         const stream = await client.models.generateContentStream({
           model,
           config: { systemInstruction: buildSystemPrompt() },
-          contents: `SOURCES:\n${contextBlock}\n\nQUESTION: ${question}`,
+          contents: buildUserContent(question, contextBlock, context),
         });
 
         const events = streamWithCitations(textOf(stream), {

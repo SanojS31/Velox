@@ -40,6 +40,8 @@ const envSchema = z.object({
   CHAT_RATE_PER_MINUTE: z.coerce.number().int().positive().default(15),
 
   JWT_ACCESS_SECRET: z.string().min(32, "must be at least 32 characters"),
+  /** Shared demo accounts, comma-separated. Their profile cannot be changed. */
+  DEMO_EMAILS: z.string().default("demo@velox.app"),
   COOKIE_SECURE: z.enum(["true", "false"]).optional(),
 
   GEMINI_API_KEY: z
@@ -79,6 +81,8 @@ export interface Config {
   logLevel: string;
   webOrigins: string[];
   trustProxy: number;
+  /** Lower-case emails of shared demo accounts, whose profile is read-only. */
+  demoEmails: string[];
   mongoUrl: string;
   redisUrl: string;
   jwtAccessSecret: string;
@@ -144,6 +148,9 @@ export function buildConfig(env: NodeJS.ProcessEnv = process.env): Config {
       .map((s) => s.trim())
       .filter(Boolean),
     trustProxy: e.TRUST_PROXY,
+    demoEmails: e.DEMO_EMAILS.split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean),
     mongoUrl,
     redisUrl,
     jwtAccessSecret: e.JWT_ACCESS_SECRET,

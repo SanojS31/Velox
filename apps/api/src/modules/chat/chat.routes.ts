@@ -11,7 +11,8 @@ import { createChatService } from "./chat.service.js";
 
 const chatBodySchema = z.object({
   documentId: z.string().min(1),
-  question: z.string().min(1).max(2000),
+  question: z.string().trim().min(1).max(2000),
+  conversationId: z.string().min(1).optional(),
 });
 
 function userIdOf(req: Request): string {
@@ -50,10 +51,13 @@ export function createChatRouter({ config, limiters, ...chatDeps }: Deps): Route
       return;
     }
 
-    const { documentId, question } = parsed.data;
-    if (!isObjectId(documentId)) {
+    const { documentId, question, conversationId } = parsed.data;
+    if (!isObjectId(documentId) || (conversationId && !isObjectId(conversationId))) {
       res.status(400).json({
-        error: { code: ERROR_CODES.VALIDATION_ERROR, message: "Invalid document ID" },
+        error: {
+          code: ERROR_CODES.VALIDATION_ERROR,
+          message: conversationId ? "Invalid conversation ID" : "Invalid document ID",
+        },
       });
       return;
     }
@@ -68,7 +72,8 @@ export function createChatRouter({ config, limiters, ...chatDeps }: Deps): Route
       res.write(`event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`);
 
     try {
-      for await (const event of chatService.ask({ userId, documentId, question })) send(event);
+      const events = chatService.ask({ userId, documentId, question, conversationId });
+      for await (const event of events) send(event);
     } catch (err) {
       chatDeps.logger.error({ err, documentId }, "chat stream error");
       send({ type: "error", message: "Internal error" });

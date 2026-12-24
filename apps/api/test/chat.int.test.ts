@@ -4,11 +4,12 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   streamWithCitations,
+  type GenerateContext,
   type Generator,
   type RetrievedChunk,
   type Retriever,
 } from "@docmind/ai-rag";
-import { Document, newObjectId } from "@docmind/core";
+import { ChatMessage, Conversation, Document, newObjectId } from "@docmind/core";
 import {
   DOCUMENT_STATUS,
   NO_ANSWER_TEXT,
@@ -59,13 +60,18 @@ let retrieved: RetrievedChunk[] = [];
 let modelOutput: string[] = [];
 
 const fakeRetriever: Retriever = {
-  async retrieve() {
+  async retrieve(query) {
+    retrievedFor.push(query);
     return retrieved;
   },
 };
 
+let lastContext: GenerateContext | undefined;
+let retrievedFor: string[] = [];
+
 const fakeGenerator: Generator = {
-  async *generate(_question, chunks, documentId) {
+  async *generate(_question, chunks, documentId, context) {
+    lastContext = context;
     const stream = (async function* () {
       yield* modelOutput;
     })();
@@ -258,8 +264,148 @@ describe("POST /api/v1/chat", () => {
       .send({ documentId: docId, question: "hello?" });
 
     expect(parseSSE(res.text)).toEqual([
+      { type: "conversation", id: expect.any(String), title: "hello?" },
       { type: "chunk", text: NO_ANSWER_TEXT },
       { type: "done", citations: [] },
     ]);
+  });
+});
+
+describe("conversations", () => {
+  const CONVOS = "/api/v1/conversations";
+  const refund: RetrievedChunk = {
+    chunkId: "c1",
+    chunkIndex: 0,
+    text: "Refunds are paid within 14 days.",
+    pageStart: 0,
+    pageEnd: 0,
+    score: 0.9,
+  };
+
+  async function ask(
+    session: Session,
+    documentId: string,
+    question: string,
+    conversationId?: string,
+  ) {
+    const res = await request(app)
+      .post(CHAT)
+      .set(authed(session))
+      .send({ documentId, question, ...(conversationId ? { conversationId } : {}) });
+    expect(res.status).toBe(200);
+    const events = parseSSE(res.text);
+    const first = events[0];
+    if (first?.type !== "conversation") throw new Error("expected a conversation event first");
+    return { events, conversationId: first.id };
+  }
+
+  it("saves a new conversation with the question, the answer and its citations", async () => {
+    const session = await signUp("convo-save");
+    const docId = await createDocument(session.userId, DOCUMENT_STATUS.INDEXED);
+    retrieved = [refund];
+    modelOutput = ['Within 14 days [[1|"Refunds are paid within 14 days"]].'];
+
+    const { conversationId } = await ask(session, docId, "When are refunds paid?");
+
+    const list = await request(app).get(`${CONVOS}?documentId=${docId}`).set(authed(session));
+    expect(list.status).toBe(200);
+    expect(list.body.conversations).toHaveLength(1);
+    expect(list.body.conversations[0]).toMatchObject({
+      id: conversationId,
+      title: "When are refunds paid?",
+      messageCount: 2,
+    });
+
+    const one = await request(app).get(`${CONVOS}/${conversationId}`).set(authed(session));
+    expect(one.status).toBe(200);
+    expect(one.body.messages).toHaveLength(2);
+    expect(one.body.messages[0]).toMatchObject({ role: "user", content: "When are refunds paid?" });
+    expect(one.body.messages[1]).toMatchObject({
+      role: "assistant",
+      content: "Within 14 days [1].",
+      status: "complete",
+      citations: [{ index: 1, chunkId: "c1", quote: "Refunds are paid within 14 days" }],
+    });
+  });
+
+  it("sends earlier turns with a follow-up and keeps separate conversations apart", async () => {
+    const session = await signUp("convo-follow");
+    const docId = await createDocument(session.userId, DOCUMENT_STATUS.INDEXED);
+    retrieved = [refund];
+    modelOutput = ['Within 14 days [[1|"Refunds are paid within 14 days"]].'];
+
+    const first = await ask(session, docId, "When are refunds paid?");
+    retrievedFor = [];
+    await ask(session, docId, "Is that for all orders?", first.conversationId);
+    expect(lastContext?.history).toEqual([
+      { role: "user", content: "When are refunds paid?" },
+      { role: "assistant", content: "Within 14 days [1]." },
+    ]);
+    // The test app has no rewriter, so the follow-up is searched as typed.
+    expect(retrievedFor).toEqual(["Is that for all orders?"]);
+
+    const second = await ask(session, docId, "Something else");
+    expect(second.conversationId).not.toBe(first.conversationId);
+    expect(lastContext?.history).toEqual([]);
+
+    const list = await request(app).get(`${CONVOS}?documentId=${docId}`).set(authed(session));
+    expect(list.body.conversations.map((c: { id: string }) => c.id)).toEqual([
+      second.conversationId,
+      first.conversationId,
+    ]);
+    expect(list.body.conversations[1].messageCount).toBe(4);
+  });
+
+  it("keeps conversations private to their owner", async () => {
+    const [owner, other] = [await signUp("convo-owner"), await signUp("convo-other")];
+    const docId = await createDocument(owner.userId, DOCUMENT_STATUS.INDEXED);
+    retrieved = [];
+    const { conversationId } = await ask(owner, docId, "hi");
+
+    expect((await request(app).get(`${CONVOS}/${conversationId}`).set(authed(other))).status).toBe(
+      404,
+    );
+    const hijack = await request(app)
+      .post(CHAT)
+      .set(authed(other))
+      .send({ documentId: docId, question: "x", conversationId });
+    expect(parseSSE(hijack.text).find((e) => e.type === "error")).toBeDefined();
+    expect(
+      (await request(app).delete(`${CONVOS}/${conversationId}`).set(authed(other))).status,
+    ).toBe(404);
+  });
+
+  it("renames and deletes a conversation with its messages", async () => {
+    const session = await signUp("convo-edit");
+    const docId = await createDocument(session.userId, DOCUMENT_STATUS.INDEXED);
+    retrieved = [];
+    const { conversationId } = await ask(session, docId, "hello");
+
+    const renamed = await request(app)
+      .patch(`${CONVOS}/${conversationId}`)
+      .set(authed(session))
+      .send({ title: "  Refund policy  " });
+    expect(renamed.status).toBe(200);
+    expect(renamed.body.conversation.title).toBe("Refund policy");
+
+    const gone = await request(app).delete(`${CONVOS}/${conversationId}`).set(authed(session));
+    expect(gone.status).toBe(204);
+    expect(await Conversation.countDocuments({ _id: conversationId })).toBe(0);
+    expect(await ChatMessage.countDocuments({ conversationId })).toBe(0);
+  });
+
+  it("rejects an unknown conversation id", async () => {
+    const session = await signUp("convo-bad");
+    const docId = await createDocument(session.userId, DOCUMENT_STATUS.INDEXED);
+    const bad = await request(app)
+      .post(CHAT)
+      .set(authed(session))
+      .send({ documentId: docId, question: "x", conversationId: "nope" });
+    expect(bad.status).toBe(400);
+    const missing = await request(app)
+      .post(CHAT)
+      .set(authed(session))
+      .send({ documentId: docId, question: "x", conversationId: String(newObjectId()) });
+    expect(parseSSE(missing.text)[0]).toEqual({ type: "error", message: "Conversation not found" });
   });
 });

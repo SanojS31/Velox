@@ -1,18 +1,21 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "./api";
 
-interface User {
+/** Mirrors PublicUser in packages/shared/src/auth.ts. */
+export interface User {
   id: string;
   email: string;
-  name: string;
+  name: string | null;
+  avatarUrl: string | null;
+  isDemo: boolean;
+  createdAt: string;
+}
+
+interface UserResponse {
+  user: User;
 }
 
 interface AuthState {
@@ -21,7 +24,11 @@ interface AuthState {
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  /** Replaces the cached user after a profile change. */
+  setUser: (user: User) => void;
 }
+
+export const ME_KEY = ["auth", "me"] as const;
 
 const AuthContext = createContext<AuthState | null>(null);
 
@@ -29,10 +36,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
 
   const { data: user = null, isLoading } = useQuery<User | null>({
-    queryKey: ["auth", "me"],
+    queryKey: ME_KEY,
     queryFn: async () => {
       try {
-        return await api<User>("/auth/me");
+        return (await api<UserResponse>("/auth/me")).user;
       } catch (err) {
         if (err instanceof ApiError && err.status === 401) return null;
         throw err;
@@ -42,29 +49,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     staleTime: 5 * 60_000,
   });
 
+  const setUser = useCallback((next: User) => qc.setQueryData(ME_KEY, next), [qc]);
+
   const loginMutation = useMutation({
     mutationFn: (vars: { email: string; password: string }) =>
-      api<User>("/auth/login", {
-        method: "POST",
-        body: JSON.stringify(vars),
-      }),
-    onSuccess: (data) => qc.setQueryData(["auth", "me"], data),
+      api<UserResponse>("/auth/login", { method: "POST", body: JSON.stringify(vars) }),
+    onSuccess: (data) => setUser(data.user),
   });
 
   const registerMutation = useMutation({
-    mutationFn: (vars: { name: string; email: string; password: string }) =>
-      api<User>("/auth/register", {
-        method: "POST",
-        body: JSON.stringify(vars),
-      }),
-    onSuccess: (data) => qc.setQueryData(["auth", "me"], data),
+    mutationFn: (vars: { name?: string; email: string; password: string }) =>
+      api<UserResponse>("/auth/register", { method: "POST", body: JSON.stringify(vars) }),
+    onSuccess: (data) => setUser(data.user),
   });
 
   const logoutMutation = useMutation({
-    mutationFn: () =>
-      api<void>("/auth/logout", { method: "POST" }),
+    mutationFn: () => api<void>("/auth/logout", { method: "POST" }),
     onSuccess: () => {
-      qc.setQueryData(["auth", "me"], null);
+      qc.setQueryData(ME_KEY, null);
       qc.clear();
     },
   });
@@ -78,7 +80,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(
     async (name: string, email: string, password: string) => {
-      await registerMutation.mutateAsync({ name, email, password });
+      const trimmed = name.trim();
+      await registerMutation.mutateAsync({
+        email,
+        password,
+        ...(trimmed ? { name: trimmed } : {}),
+      });
     },
     [registerMutation],
   );
@@ -88,7 +95,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [logoutMutation]);
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, isLoading, login, register, logout, setUser }}>
       {children}
     </AuthContext.Provider>
   );

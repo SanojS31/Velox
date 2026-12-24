@@ -18,6 +18,7 @@ export interface Citation {
 }
 
 type ChatEvent =
+  | { type: "conversation"; id: string; title: string }
   | { type: "chunk"; text: string }
   | ({ type: "citation" } & Citation)
   | { type: "replace"; text: string }
@@ -38,7 +39,17 @@ export interface UseChatReturn {
   sendMessage: (content: string) => void;
   isStreaming: boolean;
   error: string | null;
-  clearMessages: () => void;
+  /** Stops any answer in progress and shows these messages instead (empty for a new chat). */
+  replaceMessages: (messages: ChatMessage[]) => void;
+}
+
+export interface UseChatOptions {
+  /** The conversation questions are added to; null starts a new one with the next question. */
+  conversationId: string | null;
+  /** The server named the conversation the question was saved in (sent first in every answer). */
+  onConversation?: (conversation: { id: string; title: string }) => void;
+  /** An answer finished, successfully or not. */
+  onSettled?: () => void;
 }
 
 function parseEvent(block: string): ChatEvent | null {
@@ -66,7 +77,8 @@ function msgId() {
   return `msg-${Date.now()}-${nextId++}`;
 }
 
-export function useChat(documentId: string): UseChatReturn {
+export function useChat(documentId: string, options: UseChatOptions): UseChatReturn {
+  const { conversationId, onConversation, onSettled } = options;
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -103,7 +115,11 @@ export function useChat(documentId: string): UseChatReturn {
             "x-csrf-token": getCsrfToken(),
             Accept: "text/event-stream",
           },
-          body: JSON.stringify({ question: content, documentId }),
+          body: JSON.stringify({
+            question: content,
+            documentId,
+            ...(conversationId ? { conversationId } : {}),
+          }),
           signal: controller.signal,
         });
 
@@ -129,8 +145,12 @@ export function useChat(documentId: string): UseChatReturn {
           for (const block of blocks) {
             const event = parseEvent(block);
             if (!event) continue;
-            if (event.type === "error") setError(event.message);
-            else update((m) => applyEvent(m, event));
+            if (event.type === "error") {
+              if (abortRef.current === controller) setError(event.message);
+            } else if (event.type === "conversation") {
+              // Ignore it if the user has moved to another conversation in the meantime.
+              if (abortRef.current === controller) onConversation?.(event);
+            } else update((m) => applyEvent(m, event));
           }
         }
       } catch (err) {
@@ -139,19 +159,23 @@ export function useChat(documentId: string): UseChatReturn {
         }
       } finally {
         update((m) => (m.isStreaming ? { ...m, isStreaming: false } : m));
-        setIsStreaming(false);
-        abortRef.current = null;
+        if (abortRef.current === controller) {
+          setIsStreaming(false);
+          abortRef.current = null;
+        }
+        onSettled?.();
       }
     },
-    [documentId, isStreaming],
+    [documentId, isStreaming, conversationId, onConversation, onSettled],
   );
 
-  const clearMessages = useCallback(() => {
-    if (abortRef.current) abortRef.current.abort();
-    setMessages([]);
+  const replaceMessages = useCallback((next: ChatMessage[]) => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setMessages(next);
     setError(null);
     setIsStreaming(false);
   }, []);
 
-  return { messages, sendMessage, isStreaming, error, clearMessages };
+  return { messages, sendMessage, isStreaming, error, replaceMessages };
 }

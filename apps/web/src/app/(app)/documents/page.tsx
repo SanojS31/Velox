@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { UploadZone } from "@/components/documents/upload-zone";
 import { DocumentTile } from "@/components/library/document-tile";
 import { EmptyLibrary } from "@/components/library/empty-library";
+import { UserMenu } from "@/components/profile/user-menu";
 
 const GRID = "grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-8";
 const number = new Intl.NumberFormat("en-US");
@@ -60,30 +61,35 @@ export default function LibraryPage() {
           <h1 className="text-3xl font-semibold tracking-tight text-neutral-950">Library</h1>
           <StatsLine stats={stats} />
         </div>
-        {!isEmpty && (
-          <div className="flex w-full items-center gap-3 sm:w-auto">
-            <label className="relative flex-1 sm:w-64 sm:flex-none">
-              <span className="sr-only">Search documents by name</span>
-              <Search
-                size={16}
-                strokeWidth={1.75}
-                className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-neutral-400"
-                aria-hidden
-              />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search by name"
-                className="h-10 w-full rounded-lg border border-neutral-200 bg-white pr-3 pl-9 text-sm text-neutral-950 transition-colors duration-150 outline-none placeholder:text-neutral-400 focus:border-neutral-950"
-              />
-            </label>
-            <Button onClick={() => setShowUpload(true)}>
-              <Plus size={16} strokeWidth={2} aria-hidden />
-              Upload
-            </Button>
+        <div className="flex w-full items-center gap-3 sm:w-auto">
+          {!isEmpty && (
+            <>
+              <label className="relative flex-1 sm:w-64 sm:flex-none">
+                <span className="sr-only">Search documents by name</span>
+                <Search
+                  size={16}
+                  strokeWidth={1.75}
+                  className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-neutral-400"
+                  aria-hidden
+                />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search by name"
+                  className="h-10 w-full rounded-lg border border-neutral-200 bg-white pr-3 pl-9 text-sm text-neutral-950 transition-colors duration-150 outline-none placeholder:text-neutral-400 focus:border-neutral-950"
+                />
+              </label>
+              <Button onClick={() => setShowUpload(true)}>
+                <Plus size={16} strokeWidth={2} aria-hidden />
+                Upload
+              </Button>
+            </>
+          )}
+          <div className="ml-auto sm:ml-2">
+            <UserMenu />
           </div>
-        )}
+        </div>
       </div>
 
       {isLoading ? (
