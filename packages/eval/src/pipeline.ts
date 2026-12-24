@@ -1,0 +1,128 @@
+import {
+  chunkBlocks,
+  chunkEmbeddingText,
+  createRetriever,
+  DEFAULT_CHUNK_OPTIONS,
+  type ChunkOptions,
+  type EmbeddingProvider,
+  type Generator,
+  type RetrievedChunk,
+  type Retriever,
+} from "@docmind/ai-rag";
+import { parseDocument } from "@docmind/parsers";
+import { NO_ANSWER_TEXT, type ChunkDraft } from "@docmind/shared";
+import type { CorpusDocument, EvalQuestion } from "./dataset.js";
+import { createMemoryIndex } from "./memory-index.js";
+import { rankEvidence, type AnswerRun, type RetrievalOutcome } from "./metrics.js";
+
+export const EVAL_USER = "eval-user";
+/** The number of chunks the chat sends to the model, as in the API. */
+export const ANSWER_TOP_K = 5;
+
+/** Parses and chunks a corpus document exactly as the worker does with an uploaded TXT file. */
+export async function chunkDocument(
+  doc: CorpusDocument,
+  options: ChunkOptions = DEFAULT_CHUNK_OPTIONS,
+): Promise<ChunkDraft[]> {
+  const parsed = await parseDocument("txt", Buffer.from(doc.text, "utf8"));
+  return chunkBlocks(parsed.blocks, options);
+}
+
+export async function buildIndex(
+  docs: readonly CorpusDocument[],
+  embedder: EmbeddingProvider,
+  options: ChunkOptions = DEFAULT_CHUNK_OPTIONS,
+) {
+  const index = createMemoryIndex();
+  for (const doc of docs) {
+    const drafts = await chunkDocument(doc, options);
+    const vectors = await embedder.embedDocuments(drafts.map(chunkEmbeddingText));
+    index.add(doc.id, drafts, vectors);
+  }
+  const retriever = createRetriever({ embedder, ...index.retrieverDeps() });
+  return { index, retriever };
+}
+
+export interface RetrievalRun extends RetrievalOutcome {
+  doc: string;
+  type: string;
+  /** The retrieved chunk indexes, best first. */
+  chunkIndexes: number[];
+}
+
+export async function runRetrieval(
+  questions: readonly EvalQuestion[],
+  retriever: Retriever,
+  topK: number,
+): Promise<RetrievalRun[]> {
+  const runs: RetrievalRun[] = [];
+  for (const q of questions) {
+    if (q.type === "unanswerable") continue;
+    const retrieved = await retriever.retrieve(q.question, EVAL_USER, q.doc, { topK });
+    runs.push({
+      ...rankEvidence(q.id, retrieved, q.evidence),
+      doc: q.doc,
+      type: q.type,
+      chunkIndexes: retrieved.map((c) => c.chunkIndex),
+    });
+  }
+  return runs;
+}
+
+export interface AnswerOptions {
+  /** Pause between questions, to stay inside the model's free-tier rate limit. */
+  delayMs: number;
+  /** Pause before retrying a question whose generation failed. */
+  retryDelayMs: number;
+  retries: number;
+  sleep?: (ms: number) => Promise<void>;
+  onProgress?: (done: number, total: number, id: string) => void;
+}
+
+const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** Asks one question the way the chat does, and collects what the user would see. */
+export async function answerOnce(
+  q: EvalQuestion,
+  retriever: Retriever,
+  generator: Generator,
+): Promise<AnswerRun> {
+  const chunks: RetrievedChunk[] = await retriever.retrieve(q.question, EVAL_USER, q.doc, {
+    topK: ANSWER_TOP_K,
+  });
+  if (chunks.length === 0) {
+    return { text: NO_ANSWER_TEXT, refused: true, failed: false, citedChunks: [] };
+  }
+  const byId = new Map(chunks.map((c) => [c.chunkId, c.text]));
+  let text = "";
+  let failed = false;
+  const citedChunks: string[] = [];
+  for await (const event of generator.generate(q.question, chunks, q.doc)) {
+    if (event.type === "chunk") text += event.text;
+    else if (event.type === "replace") text = event.text;
+    else if (event.type === "citation") citedChunks.push(byId.get(event.chunkId) ?? "");
+    else if (event.type === "error") failed = true;
+  }
+  return { text, refused: !failed && text.trim() === NO_ANSWER_TEXT, failed, citedChunks };
+}
+
+export async function runAnswers(
+  questions: readonly EvalQuestion[],
+  retriever: Retriever,
+  generator: Generator,
+  options: AnswerOptions,
+): Promise<Map<string, AnswerRun>> {
+  const sleep = options.sleep ?? defaultSleep;
+  const results = new Map<string, AnswerRun>();
+  for (const [i, q] of questions.entries()) {
+    if (i > 0) await sleep(options.delayMs);
+    let run = await answerOnce(q, retriever, generator);
+    for (let attempt = 0; run.failed && attempt < options.retries; attempt++) {
+      await sleep(options.retryDelayMs);
+      run = await answerOnce(q, retriever, generator);
+    }
+    results.set(q.id, run);
+    options.onProgress?.(i + 1, questions.length, q.id);
+  }
+  return results;
+}

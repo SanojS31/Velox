@@ -1,0 +1,423 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "cat-01",
+      "doc": "catalogue",
+      "type": "exact-code",
+      "question": "What is the unit price of VLV-122?",
+      "evidence": ["VLV-122 Check valve, 1/2 inch"],
+      "mustInclude": ["4060"]
+    },
+    {
+      "id": "cat-02",
+      "doc": "catalogue",
+      "type": "exact-code",
+      "question": "How many units of HNG-117 were sold in FY 2025-26?",
+      "evidence": ["HNG-117 Spring hinge, heavy duty"],
+      "mustInclude": ["500"]
+    },
+    {
+      "id": "cat-03",
+      "doc": "catalogue",
+      "type": "exact-code",
+      "question": "Which warehouse holds FST-126?",
+      "evidence": ["FST-126 Hex bolt, M12 x 100"],
+      "mustInclude": ["Coimbatore"]
+    },
+    {
+      "id": "cat-04",
+      "doc": "catalogue",
+      "type": "exact-code",
+      "question": "Who supplies LCK-123?",
+      "evidence": ["LCK-123 Mortise lock, brass"],
+      "mustInclude": ["Vel Brass"]
+    },
+    {
+      "id": "cat-05",
+      "doc": "catalogue",
+      "type": "exact-code",
+      "question": "What is the lead time for PTA-122?",
+      "evidence": ["PTA-122 Jigsaw blade, HSS for metal"],
+      "mustInclude": ["22 days"]
+    },
+    {
+      "id": "cat-06",
+      "doc": "catalogue",
+      "type": "exact-code",
+      "question": "How much stock is there of ELC-128, and what is its reorder level?",
+      "evidence": ["ELC-128 MCB, 16 A"],
+      "mustInclude": ["63", "120"]
+    },
+    {
+      "id": "cat-07",
+      "doc": "catalogue",
+      "type": "exact-code",
+      "question": "What product is SFT-113?",
+      "evidence": ["SFT-113 Safety helmet, ISI marked"],
+      "mustInclude": ["helmet"]
+    },
+    {
+      "id": "cat-08",
+      "doc": "catalogue",
+      "type": "fact",
+      "question": "How much does the 18 inch pipe wrench cost?",
+      "evidence": ["HTL-115 Pipe wrench, 18 inch"],
+      "mustInclude": ["2505"]
+    },
+    {
+      "id": "cat-09",
+      "doc": "catalogue",
+      "type": "paraphrase",
+      "question": "HNG-121 is no longer sold. What should I order instead?",
+      "evidence": ["HNG-121 Concealed cabinet hinge, soft-close"],
+      "mustInclude": ["HNG-129"]
+    },
+    {
+      "id": "cat-10",
+      "doc": "catalogue",
+      "type": "fact",
+      "question": "What trade discount applies to an order worth Rs 2,00,000?",
+      "evidence": ["Orders from Rs 1,00,000 to Rs 4,99,999 get 8 percent off"],
+      "mustInclude": ["8 percent"]
+    },
+    {
+      "id": "cat-11",
+      "doc": "catalogue",
+      "type": "paraphrase",
+      "question": "Can I send back a tube of sealant that I have already opened?",
+      "evidence": ["Cut, opened or custom-ordered items cannot be returned"],
+      "mustInclude": [
+        ["cannot", "can't", "can not", "not be returned", "not returnable", "not eligible"]
+      ]
+    },
+    {
+      "id": "cat-12",
+      "doc": "catalogue",
+      "type": "fact",
+      "question": "What GST rate applies to safety products?",
+      "evidence": ["GST on this category: 12 percent"],
+      "mustInclude": ["12 percent"]
+    },
+    {
+      "id": "cat-13",
+      "doc": "catalogue",
+      "type": "multi-part",
+      "question": "Which costs more, LCK-104 or LCK-120, and what are their two prices?",
+      "evidence": ["LCK-104 Padlock, 50 mm", "LCK-120 Cabinet lock, brass"],
+      "mustInclude": ["5390", "5620"]
+    },
+    {
+      "id": "cat-14",
+      "doc": "catalogue",
+      "type": "multi-part",
+      "question": "What are the lead times of VLV-103 and PTA-101?",
+      "evidence": ["VLV-103 Check valve, spring loaded", "PTA-101 Hole saw, 32 mm"],
+      "mustInclude": ["19 days", "9 days"]
+    },
+    {
+      "id": "cat-15",
+      "doc": "catalogue",
+      "type": "fact",
+      "question": "Above what order value is delivery free, and what do smaller orders pay for freight?",
+      "evidence": ["Orders above Rs 25,000 are delivered free"],
+      "mustInclude": ["25000", "450"]
+    },
+    {
+      "id": "cat-16",
+      "doc": "catalogue",
+      "type": "unanswerable",
+      "question": "What is the unit price of HNG-140?",
+      "evidence": [],
+      "mustInclude": []
+    },
+    {
+      "id": "cat-17",
+      "doc": "catalogue",
+      "type": "unanswerable",
+      "question": "What colour is the LCK-111 digital door lock?",
+      "evidence": [],
+      "mustInclude": []
+    },
+    {
+      "id": "cat-18",
+      "doc": "catalogue",
+      "type": "unanswerable",
+      "question": "Who is the managing director of Kaveri Tools and Fittings?",
+      "evidence": [],
+      "mustInclude": []
+    },
+    {
+      "id": "hb-01",
+      "doc": "handbook",
+      "type": "fact",
+      "question": "How many days of paid annual leave do employees get?",
+      "evidence": ["earns 18 days of paid annual leave a year"],
+      "mustInclude": ["18"]
+    },
+    {
+      "id": "hb-02",
+      "doc": "handbook",
+      "type": "paraphrase",
+      "question": "If I don't use all my holidays this year, can I keep some for next year?",
+      "evidence": ["Up to 30 unused days can be carried into the next year"],
+      "mustInclude": ["30"]
+    },
+    {
+      "id": "hb-03",
+      "doc": "handbook",
+      "type": "fact",
+      "question": "What are the core hours for office staff?",
+      "evidence": ["core hours of 10:30 am to 4 pm"],
+      "mustInclude": ["10:30", ["4 pm", "4:00 pm", "4pm", "16:00"]]
+    },
+    {
+      "id": "hb-04",
+      "doc": "handbook",
+      "type": "paraphrase",
+      "question": "My wife just had a baby. How much time off can I take?",
+      "evidence": ["Fathers and second parents get 15 working days of paid paternity leave"],
+      "mustInclude": ["15"]
+    },
+    {
+      "id": "hb-05",
+      "doc": "handbook",
+      "type": "fact",
+      "question": "What is the hotel limit per night in a metro city?",
+      "evidence": ["Hotel stays are reimbursed up to Rs 4,500 a night in metro cities"],
+      "mustInclude": ["4500"]
+    },
+    {
+      "id": "hb-06",
+      "doc": "handbook",
+      "type": "paraphrase",
+      "question": "I rode my motorbike to a customer site for work. How much do I get back per kilometre?",
+      "evidence": ["Rs 5 per kilometre for two-wheelers"],
+      "mustInclude": [["rs 5", "₹5", "₹ 5", "5 per", "5/km"]]
+    },
+    {
+      "id": "hb-07",
+      "doc": "handbook",
+      "type": "multi-part",
+      "question": "How long is probation, and can it be extended?",
+      "evidence": [
+        "New employees serve a probation period of six months",
+        "extend it once, by up to three months"
+      ],
+      "mustInclude": [
+        ["six months", "6 months"],
+        ["three months", "3 months"]
+      ]
+    },
+    {
+      "id": "hb-08",
+      "doc": "handbook",
+      "type": "paraphrase",
+      "question": "A supplier sent me a festival gift hamper worth Rs 3,000. Can I keep it?",
+      "evidence": [
+        "Gifts from suppliers or customers worth more than Rs 2,000 must be declined or declared"
+      ],
+      "mustInclude": [["declin", "declar"]]
+    },
+    {
+      "id": "hb-09",
+      "doc": "handbook",
+      "type": "fact",
+      "question": "How often are fire drills held?",
+      "evidence": ["Fire drills are held every quarter"],
+      "mustInclude": [["quarter", "every three months", "every 3 months"]]
+    },
+    {
+      "id": "hb-10",
+      "doc": "handbook",
+      "type": "paraphrase",
+      "question": "Where do Coimbatore staff gather during a fire evacuation?",
+      "evidence": ["at Coimbatore it is the open ground behind the dispatch bay"],
+      "mustInclude": ["open ground"]
+    },
+    {
+      "id": "hb-11",
+      "doc": "handbook",
+      "type": "multi-part",
+      "question": "What is the notice period for a team lead, and what is it for a manager?",
+      "evidence": [
+        "the notice period is one month for staff up to team lead and two months for managers and above"
+      ],
+      "mustInclude": [
+        ["one month", "1 month"],
+        ["two months", "2 months"]
+      ]
+    },
+    {
+      "id": "hb-12",
+      "doc": "handbook",
+      "type": "paraphrase",
+      "question": "My work laptop was stolen. How quickly must I tell IT?",
+      "evidence": ["must be reported to IT within two hours"],
+      "mustInclude": [["two hours", "2 hours"]]
+    },
+    {
+      "id": "hb-13",
+      "doc": "handbook",
+      "type": "fact",
+      "question": "How much is the yearly learning budget per employee?",
+      "evidence": ["learning budget of Rs 20,000 a year"],
+      "mustInclude": ["20000"]
+    },
+    {
+      "id": "hb-14",
+      "doc": "handbook",
+      "type": "multi-part",
+      "question": "What is the sum insured on the health cover, and how much of the parents' premium does the company pay?",
+      "evidence": ["sum insured of Rs 5 lakh a year", "the company pays half of that premium"],
+      "mustInclude": ["5 lakh", ["half", "50 percent"]]
+    },
+    {
+      "id": "hb-15",
+      "doc": "handbook",
+      "type": "unanswerable",
+      "question": "How many days of bereavement leave do employees get?",
+      "evidence": [],
+      "mustInclude": []
+    },
+    {
+      "id": "hb-16",
+      "doc": "handbook",
+      "type": "unanswerable",
+      "question": "What is the dress code for office staff?",
+      "evidence": [],
+      "mustInclude": []
+    },
+    {
+      "id": "api-01",
+      "doc": "api",
+      "type": "exact-code",
+      "question": "What is the rate limit for POST /v2/returns?",
+      "evidence": ["POST /v2/returns Raises a return"],
+      "mustInclude": ["10"]
+    },
+    {
+      "id": "api-02",
+      "doc": "api",
+      "type": "exact-code",
+      "question": "Which scope does GET /v2/stock/{code} need?",
+      "evidence": ["GET /v2/stock/{code} Returns live stock"],
+      "mustInclude": ["stock:read"]
+    },
+    {
+      "id": "api-03",
+      "doc": "api",
+      "type": "exact-code",
+      "question": "Since which version is PATCH /v2/orders/{orderId} available?",
+      "evidence": ["PATCH /v2/orders/{orderId} Changes the quantities"],
+      "mustInclude": ["2.2"]
+    },
+    {
+      "id": "api-04",
+      "doc": "api",
+      "type": "exact-code",
+      "question": "What does the error ORDER_ALREADY_PICKED mean?",
+      "evidence": ["409 ORDER_ALREADY_PICKED"],
+      "mustInclude": [["started picking", "begun picking", "being picked", "picking"]]
+    },
+    {
+      "id": "api-05",
+      "doc": "api",
+      "type": "fact",
+      "question": "How many lines can a single order have?",
+      "evidence": ["up to 200 lines"],
+      "mustInclude": ["200"]
+    },
+    {
+      "id": "api-06",
+      "doc": "api",
+      "type": "fact",
+      "question": "What is the longest time a stock reservation can hold stock?",
+      "evidence": ["from 5 to 120 minutes"],
+      "mustInclude": ["120"]
+    },
+    {
+      "id": "api-07",
+      "doc": "api",
+      "type": "paraphrase",
+      "question": "How do I check that a webhook call really came from Kaveri?",
+      "evidence": ["To check that a delivery is genuine, compute the same HMAC"],
+      "mustInclude": ["hmac"]
+    },
+    {
+      "id": "api-08",
+      "doc": "api",
+      "type": "paraphrase",
+      "question": "My integration keeps getting 429 responses. What should it do?",
+      "evidence": ["fails with 429 RATE_LIMITED and a Retry-After header"],
+      "mustInclude": ["retry-after"]
+    },
+    {
+      "id": "api-09",
+      "doc": "api",
+      "type": "fact",
+      "question": "When will version 1 of the API be switched off?",
+      "evidence": ["Version 1 of the API will be switched off on 31 March 2027"],
+      "mustInclude": [["31 march 2027", "march 31, 2027", "march 31 2027", "2027-03-31"]]
+    },
+    {
+      "id": "api-10",
+      "doc": "api",
+      "type": "fact",
+      "question": "How many items does a list endpoint return per page?",
+      "evidence": ["List endpoints return at most 50 items per page"],
+      "mustInclude": ["50"]
+    },
+    {
+      "id": "api-11",
+      "doc": "api",
+      "type": "paraphrase",
+      "question": "How can I stop a retried request from creating the same order twice?",
+      "evidence": ["Send an Idempotency-Key header"],
+      "mustInclude": ["idempotency-key"]
+    },
+    {
+      "id": "api-12",
+      "doc": "api",
+      "type": "multi-part",
+      "question": "What are the rate limits for GET /v2/invoices and GET /v2/invoices/{invoiceId}/pdf?",
+      "evidence": [
+        "GET /v2/invoices Lists invoices",
+        "GET /v2/invoices/{invoiceId}/pdf Downloads an invoice"
+      ],
+      "mustInclude": ["60", "20"]
+    },
+    {
+      "id": "api-13",
+      "doc": "api",
+      "type": "exact-code",
+      "question": "What happens if I call DELETE /v2/orders/{orderId} after the order has been dispatched?",
+      "evidence": ["409 ORDER_ALREADY_DISPATCHED"],
+      "mustInclude": ["order_already_dispatched"]
+    },
+    {
+      "id": "api-14",
+      "doc": "api",
+      "type": "fact",
+      "question": "When is the sandbox reset?",
+      "evidence": ["the sandbox is reset every Sunday at 02:00 IST"],
+      "mustInclude": ["sunday"]
+    },
+    {
+      "id": "api-15",
+      "doc": "api",
+      "type": "unanswerable",
+      "question": "Does the API support GraphQL?",
+      "evidence": [],
+      "mustInclude": []
+    },
+    {
+      "id": "api-16",
+      "doc": "api",
+      "type": "unanswerable",
+      "question": "What is the rate limit for DELETE /v2/products/{code}?",
+      "evidence": [],
+      "mustInclude": []
+    }
+  ]
+}

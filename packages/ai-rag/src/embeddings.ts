@@ -10,6 +10,11 @@ export interface EmbeddingProvider {
   embedQuery(text: string): Promise<number[]>;
 }
 
+/** A chunk is embedded together with its section path, which helps short chunks find their topic. */
+export function chunkEmbeddingText(chunk: { sectionTitle?: string | null; text: string }): string {
+  return chunk.sectionTitle ? `${chunk.sectionTitle}\n\n${chunk.text}` : chunk.text;
+}
+
 /** `permanent` errors (bad key, unknown model, invalid input) will not go away on retry. */
 export class EmbeddingError extends Error {
   readonly permanent: boolean;

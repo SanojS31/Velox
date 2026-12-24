@@ -11,3 +11,7 @@ coverage/
 jar.txt
 messy_tables.pdf
 *.tsbuildinfo
+
+# Evaluation cache and run output (baseline.json is committed)
+packages/eval/.cache/
+packages/eval/results/

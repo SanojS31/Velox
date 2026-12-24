@@ -18,6 +18,7 @@
     "infra:reset": "docker compose down -v",
     "dev:api": "pnpm --filter @docmind/api dev",
     "dev:web": "pnpm --filter @docmind/web dev",
+    "eval": "pnpm --filter @docmind/eval eval",
     "test:unit": "vitest run .unit.test",
     "test:int": "vitest run .int.test"
   },

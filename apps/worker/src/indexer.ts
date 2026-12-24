@@ -1,5 +1,5 @@
 import { UnrecoverableError } from "bullmq";
-import { EmbeddingError, type EmbeddingProvider } from "@docmind/ai-rag";
+import { chunkEmbeddingText, EmbeddingError, type EmbeddingProvider } from "@docmind/ai-rag";
 import { Document, DocumentChunk, IngestionRun, pointIdFor, type VectorStore } from "@docmind/core";
 import { DOCUMENT_STATUS, INGESTION_ERRORS, INGESTION_RUN_STATUS } from "@docmind/shared";
 import type { Logger } from "./logger.js";
@@ -16,11 +16,6 @@ export interface IndexerDeps {
 
 export type IndexResult =
   { status: "indexed"; chunkCount: number } | Extract<IngestionResult, { status: "skipped" }>;
-
-/** A chunk is embedded together with its section path, which helps short chunks find their topic. */
-function embeddingText(chunk: { sectionTitle?: string | null; text: string }): string {
-  return chunk.sectionTitle ? `${chunk.sectionTitle}\n\n${chunk.text}` : chunk.text;
-}
 
 export function createIndexer({ embedder, vectors, logger, batchSize = 16 }: IndexerDeps) {
   /** Is this attempt still the one that should win? A delete or a newer attempt changes the answer. */
@@ -100,7 +95,7 @@ export function createIndexer({ embedder, vectors, logger, batchSize = 16 }: Ind
           return { status: "skipped", reason: "superseded" };
         }
         const batch = chunks.slice(i, i + batchSize);
-        const embeddings = await embedder.embedDocuments(batch.map(embeddingText));
+        const embeddings = await embedder.embedDocuments(batch.map(chunkEmbeddingText));
         await vectors.upsert(
           batch.map((c, n) => ({
             id: pointIdFor(documentId, version, c.chunkIndex),

@@ -1,0 +1,17 @@
+{
+  "name": "@docmind/eval",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "eval": "tsx src/run.ts",
+    "corpus": "tsx scripts/build-corpus.ts"
+  },
+  "dependencies": {
+    "@docmind/ai-rag": "workspace:*",
+    "@docmind/parsers": "workspace:*",
+    "@docmind/shared": "workspace:*",
+    "zod": "4.6.7"
+  }
+}
