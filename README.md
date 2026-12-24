@@ -1,6 +1,7 @@
 # Velox
 
 [![CI](https://github.com/SanojS31/Velox/actions/workflows/ci.yml/badge.svg)](https://github.com/SanojS31/Velox/actions/workflows/ci.yml)
+[![CD](https://github.com/SanojS31/Velox/actions/workflows/cd.yml/badge.svg)](https://github.com/SanojS31/Velox/actions/workflows/cd.yml)
 
 Ask questions about your documents and get answers backed by verified, clickable quotes.
 
@@ -14,8 +15,10 @@ Ask questions about your documents and get answers backed by verified, clickable
 
 ## What makes it different
 
+- **Hybrid search, measured.** Vector search and BM25 keyword search are merged with reciprocal rank fusion, so exact codes such as `VLV-103` are found as reliably as paraphrased questions. An [evaluation set](#evaluation) of 78 questions showed the gain before it shipped.
 - **Citations are checked, not trusted.** The model must quote its source word for word, and the server looks for each quote in that source while the answer streams. Quotes that aren't there are removed. If none verify, the answer becomes "I couldn't find a reliable answer to that in this document."
 - **One click to the evidence.** The document sits next to the chat. Clicking a citation scrolls to the passage and highlights it, on PDF pages and on DOCX/TXT text.
+- **Saved conversations with follow-up questions.** Each document keeps its chats, grouped by day. A follow-up such as "and its price?" is rewritten into a full question before searching.
 - **A library of documents, not a list of files.** Tiles show the real first page, rendered in the browser with pdf.js.
 - **Documents can't give orders.** The prompt marks sources as untrusted data, and an answer without a single verified quote is replaced.
 - **Hand-rolled RAG.** Chunking, retrieval, prompting and citation parsing are small tested modules, with no LangChain.
@@ -31,6 +34,22 @@ Ask questions about your documents and get answers backed by verified, clickable
 - **Highlighting across pdf.js text spans.** pdf.js splits a page into many small spans, so one quote can cross several spans, lines or table cells, with different spacing and hyphenation from the stored text. [The matcher](apps/web/src/lib/viewer/quote-match.ts) compares the joined text without spaces, hyphens and table markup, then maps the match back to an exact range in each span.
 - **Rebuilding text from overlapping chunks.** DOCX and TXT files are shown as text put back together from their chunks, which can repeat the end of the previous chunk and a table's column names. [The page builder](apps/api/src/modules/documents/pages.ts) finds the longest overlap that starts and ends on a word boundary and removes it, along with any column names repeated before it.
 
+## Evaluation
+
+[`packages/eval`](packages/eval) measures retrieval and answers on 78 questions about four made-up documents: a 360-product catalogue where the same code numbers repeat across categories, an employee handbook, a templated API reference and a warehouse manual. The questions cover exact codes, plain facts, paraphrases, multi-part questions and questions the documents cannot answer. It runs the real parser, chunker, Gemini embeddings, retriever and generator; only Qdrant is replaced by an exact in-memory search.
+
+| Retrieval | hit@1 | hit@5 | All evidence in top 5 | MRR  |
+| --------- | ----- | ----- | --------------------- | ---- |
+| Dense     | 82%   | 99%   | 96%                   | 0.90 |
+| Hybrid    | 85%   | 100%  | 99%                   | 0.92 |
+
+With dense retrieval, answers were correct for 96% of answerable questions across three runs, every unanswerable question was declined, and 99% of 279 citations pointed at the right passage. The three questions that failed every time each asked about two codes or terms, and one of them ranked outside the top five; hybrid search brings all three into it. The evaluation also caught a bug: the model sometimes wrote a line break inside a quote as the characters `\n`, so a correct answer failed verification and was hidden. Quotes are now unescaped before they are checked.
+
+```bash
+pnpm eval                     # retrieval, using cached embeddings
+pnpm eval --hybrid --answers  # hybrid retrieval, plus answers from the chat model
+```
+
 ## Architecture
 
 ```mermaid
@@ -44,7 +63,7 @@ flowchart TB
 
   mongo[("MongoDB<br/>users, documents, chunks")]
   redis[("Redis<br/>BullMQ queues, rate limits")]
-  qdrant[("Qdrant<br/>vectors")]
+  qdrant[("Qdrant<br/>dense and BM25 vectors")]
   s3[("S3 storage<br/>original files")]
   gemini["Gemini API"]
 
@@ -52,7 +71,7 @@ flowchart TB
   api --> mongo
   api -->|"add jobs"| redis
   api --> s3
-  api -->|"vector search"| qdrant
+  api -->|"hybrid search"| qdrant
   api -->|"embed, answer"| gemini
   redis -->|"run jobs"| worker
   worker --> mongo
@@ -75,12 +94,20 @@ sequenceDiagram
 
   W->>A: POST /api/v1/chat
   A->>M: check the document belongs to the user and is indexed
+  A->>M: load the last messages of the conversation
+  opt a follow-up question
+    A->>G: rewrite it to stand on its own
+  end
   A->>G: embed the question
   G-->>A: 768-dimension vector
-  A->>Q: top 5 for this user, document and version
-  Q-->>A: matching chunk numbers
+  par
+    A->>Q: top 20 by vector, for this user, document and version
+  and
+    A->>Q: top 20 by BM25 keywords, same filter
+  end
+  A->>A: merge the two rankings (reciprocal rank fusion), keep 5
   A->>M: load the chunk text
-  A->>G: rules, numbered sources and the question
+  A->>G: rules, earlier messages, numbered sources and the question
   loop while the answer streams
     G-->>A: text with [[n|"quote"]] markers
     A->>A: look for each quote in source n
@@ -91,6 +118,7 @@ sequenceDiagram
     A-->>W: replace (swap the answer for the fallback)
   end
   A-->>W: done (citations grouped by page)
+  A->>M: save the question and the answer with its citations
 ```
 
 The event types are documented in [`packages/shared/src/chat.ts`](packages/shared/src/chat.ts).
@@ -101,21 +129,22 @@ The event types are documented in [`packages/shared/src/chat.ts`](packages/share
 2. **Parse.** PDF (text, headings and tables), DOCX (including tables) and TXT become structured blocks with page numbers where the format has them.
 3. **Chunk.** About 800 tokens each with 120 of overlap. Chunks follow headings and keep the header row with a split table.
 4. **Embed.** `gemini-embedding-001` at 768 dimensions, with the section title included. Rate limits are retried with backoff.
-5. **Index.** Vectors go to Qdrant under a new version number. The version becomes searchable only once every chunk is confirmed stored.
+5. **Index.** Each chunk goes to Qdrant under a new version number, with its embedding and its BM25 term weights (Qdrant applies the IDF). The version becomes searchable only once every chunk is confirmed stored.
 
 The library shows the current stage (parsing, chunking, embedding, indexing) with a percentage. Failed jobs retry up to 5 times, and stuck documents are queued again automatically.
 
 ## Tech stack
 
-| Area    | Used                                                                                                                        |
-| ------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Web     | Next.js 15, React 19, Tailwind CSS 4, TanStack Query 5, Motion, pdf.js, react-markdown, KaTeX, React Three Fiber (three.js) |
-| API     | Express 5, Zod 4, Helmet, jose, Argon2 (`@node-rs/argon2`), rate-limiter-flexible, busboy, Pino                             |
-| Jobs    | BullMQ 6 on Redis 7                                                                                                         |
-| Data    | MongoDB 8 with Mongoose 9, Qdrant, S3-compatible storage ([VersityGW locally](docs/adr/0006-s3-compatible-storage.md))      |
-| AI      | Gemini through `@google/genai`: `gemini-embedding-001` and `gemini-3.5-flash-lite`                                          |
-| Parsing | unpdf, fflate, fast-xml-parser                                                                                              |
-| Tooling | TypeScript, pnpm workspaces, Vitest 5, Supertest, ESLint, Prettier, GitHub Actions                                          |
+| Area     | Used                                                                                                                        |
+| -------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Web      | Next.js 15, React 19, Tailwind CSS 4, TanStack Query 5, Motion, pdf.js, react-markdown, KaTeX, React Three Fiber (three.js) |
+| API      | Express 5, Zod 4, Helmet, jose, Argon2 (`@node-rs/argon2`), rate-limiter-flexible, busboy, Pino                             |
+| Jobs     | BullMQ 6 on Redis 7                                                                                                         |
+| Data     | MongoDB 8 with Mongoose 9, Qdrant, S3-compatible storage ([VersityGW locally](docs/adr/0006-s3-compatible-storage.md))      |
+| AI       | Gemini through `@google/genai`: `gemini-embedding-001` and `gemini-3.5-flash-lite`                                          |
+| Parsing  | unpdf, fflate, fast-xml-parser                                                                                              |
+| Tooling  | TypeScript, pnpm workspaces, Vitest 5, Supertest, ESLint, Prettier                                                          |
+| Delivery | Docker, GitHub Actions (CI and CD), GitHub Container Registry, Render, Vercel                                               |
 
 ## Security
 
@@ -130,16 +159,18 @@ The library shows the current stage (parsing, chunking, embedding, indexing) wit
 
 ## Deployment
 
+Every push to `main` goes through [CI](.github/workflows/ci.yml). Only when it passes does [CD](.github/workflows/cd.yml) run: it builds the [API](apps/api/Dockerfile) and [web](apps/web/Dockerfile) Docker images and pushes them to GitHub Container Registry, deploys the API on Render through a deploy hook, waits until `/api/v1/health` reports the new commit, then smoke-tests the API, the web app and the web-to-API route. Vercel deploys the web app from the same push.
+
 The live demo runs entirely on free tiers:
 
-| Part | Where |
-| --- | --- |
-| Web app (Next.js) | Vercel, forwarding `/api/v1` to the API |
-| API and ingestion worker (one Node.js process) | Render web service |
-| Queue (BullMQ) | Render Key Value |
-| Database | MongoDB Atlas |
-| Vectors | Qdrant Cloud |
-| Original files | Amazon S3, through an IAM user limited to one bucket |
+| Part                                           | Where                                                |
+| ---------------------------------------------- | ---------------------------------------------------- |
+| Web app (Next.js)                              | Vercel, forwarding `/api/v1` to the API              |
+| API and ingestion worker (one Node.js process) | Render web service                                   |
+| Queue (BullMQ)                                 | Render Key Value                                     |
+| Database                                       | MongoDB Atlas                                        |
+| Vectors                                        | Qdrant Cloud                                         |
+| Original files                                 | Amazon S3, through an IAM user limited to one bucket |
 
 ## Getting started
 
@@ -167,30 +198,37 @@ pnpm dev:web
 
 Open <http://localhost:3000> and create an account.
 
+To run the API and web app as the production containers instead, stop the dev servers and run:
+
+```bash
+docker compose --profile app up --build
+```
+
 ## Testing
 
 ```bash
-pnpm test:unit   # 262 tests, no services needed
-pnpm test:int    # 121 tests, needs pnpm infra:up and .env
+pnpm test:unit   # 409 tests, no services needed
+pnpm test:int    # 143 tests, needs pnpm infra:up and .env
 pnpm typecheck
 pnpm lint
 ```
 
-- **Unit:** PDF, DOCX and TXT parsing, chunking, embedding retries, retrieval, quote verification with the stream cut at every position, tokens, upload checks, and how the web app renders formulas and numbers and highlights citations. All PDFs are generated by the tests.
-- **Integration:** auth, documents and chat over HTTP, plus the ingestion worker, against real MongoDB, Redis, Qdrant and S3 storage. Only Gemini is faked.
+- **Unit:** PDF, DOCX and TXT parsing, chunking, embedding retries, BM25 terms and rank fusion, retrieval, quote verification with the stream cut at every position, follow-up rewriting, tokens, upload checks, the evaluation's scoring and dataset, and how the web app renders formulas and numbers and highlights citations. All PDFs are generated by the tests.
+- **Integration:** auth, profile, documents, chat and saved conversations over HTTP, the ingestion worker and the hybrid index backfill, against real MongoDB, Redis, Qdrant and S3 storage. Only Gemini is faked.
 
-[CI](.github/workflows/ci.yml) runs on pushes and pull requests to `main`: lint and typecheck first, then unit and integration tests in parallel.
+[CI](.github/workflows/ci.yml) runs on pushes and pull requests to `main`: lint and typecheck first, then unit and integration tests in parallel. A passing push to `main` starts [CD](#deployment).
 
 ## Project structure
 
 ```text
 apps/
-  api/         Express API: auth, documents, chat. Also starts the worker
+  api/         Express API: auth, profile, documents, chat, conversations. Also starts the worker
   web/         Next.js front end
   worker/      Ingestion, cleanup and janitor jobs
 packages/
-  ai-rag/      Chunker, embeddings, retriever, prompt, citation verification, generator
+  ai-rag/      Chunker, embeddings, BM25 and rank fusion, retriever, prompt, citation verification, generator
   core/        Mongoose models and the Redis, BullMQ, S3 and Qdrant clients
+  eval/        Evaluation set: corpus, questions, scoring and the pnpm eval runner
   parsers/     PDF, DOCX and TXT parsing, and file validation
   shared/      Types, schemas and constants shared by the API, worker and packages
 docs/adr/      Architecture decision records
@@ -200,20 +238,19 @@ docs/adr/      Architecture decision records
 
 - [Hand-rolled RAG](docs/adr/0001-hand-rolled-rag-no-langchain.md): the pipeline is short, and its hard parts are the ones a framework hides.
 - [Verified quote citations](docs/adr/0002-verified-quote-citations.md): the server proves each quote exists, and accepts swapping an answer at the end to keep streaming.
-- [Dense retrieval first](docs/adr/0003-dense-retrieval-first.md): BM25 and rank fusion wait until an evaluation can show they help.
+- [Dense retrieval first, hybrid after evaluation](docs/adr/0003-dense-retrieval-first.md): BM25 and rank fusion were added once the evaluation set showed where dense search failed.
 - [Cookie auth with rotating refresh tokens](docs/adr/0004-cookie-auth-rotating-refresh.md): tokens stay out of reach of scripts, and theft is detectable.
 - [Modular monolith with an embedded worker](docs/adr/0005-modular-monolith-with-worker.md): one process to run, with a queue between the API and ingestion.
 
 ## Limitations and roadmap
 
 - Scanned PDFs are rejected with a clear message. OCR is planned.
-- Chat history is not saved, so reloading the page clears it. Each question is also answered on its own, without the earlier ones.
 - A chat covers one document at a time.
 - Files are the only source. Adding a document by URL is planned.
 - A sentence can still appear without a citation when its quote fails verification. The quote is removed, but the sentence stays.
 - The section name on a citation comes from where its chunk starts, not from where the quote is, so it can name an earlier section.
-- There is no retrieval or answer-quality evaluation yet. Hybrid search waits for it.
-- Gemini's free tier has its own rate limits. Indexing retries and slows down, while a chat answer fails with an error.
+- The evaluation checks answers for required facts rather than having a model judge them, so a correct answer worded unexpectedly can be marked wrong.
+- Gemini's free tier has per-minute and per-day limits. Indexing retries and slows down, while a chat answer fails with an error once the day's limit is used up.
 
 ## License
 
