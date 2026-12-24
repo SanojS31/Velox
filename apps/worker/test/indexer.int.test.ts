@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
 import { UnrecoverableError } from "bullmq";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { EmbeddingError, type EmbeddingProvider } from "@docmind/ai-rag";
+import { bm25QueryVector, EmbeddingError, type EmbeddingProvider } from "@docmind/ai-rag";
 import { Document, DocumentChunk, IngestionRun, newObjectId } from "@docmind/core";
 import { DOCUMENT_STATUS, INGESTION_RUN_STATUS } from "@docmind/shared";
+import { createBackfill } from "../src/backfill.js";
 import { createCleaner } from "../src/cleaner.js";
 import { createIndexer } from "../src/indexer.js";
 import { createProcessor } from "../src/processor.js";
@@ -371,6 +372,61 @@ describe("cleaner", () => {
     expect(await Document.findById(seeded.documentId)).toBeNull();
     expect(await DocumentChunk.countDocuments({ documentId: seeded.documentId })).toBe(0);
     expect(await IngestionRun.countDocuments({ documentId: seeded.documentId })).toBe(0);
+    expect(await infra.vectors.countVersion(seeded.userId, seeded.documentId, 1)).toBe(0);
+  });
+});
+
+describe("hybrid index", () => {
+  it("stores keyword weights, so a chunk can be found by its words", async () => {
+    const seeded = await chunked();
+    await indexerWith(makeEmbedder().embedder)(fakeJob(seeded.data));
+
+    const hits = await infra.vectors.searchSparse(bm25QueryVector("Sentence 250 detail"), {
+      userId: seeded.userId,
+      documentId: seeded.documentId,
+      ingestionVersion: 1,
+      topK: 3,
+    });
+    expect(hits.length).toBeGreaterThan(0);
+    const top = await DocumentChunk.findById(hits[0]!.payload.chunkId);
+    expect(top?.text).toContain("Sentence 250 ");
+  });
+});
+
+describe("backfill", () => {
+  it("adds indexed documents that are missing from the collection, without touching their version", async () => {
+    const seeded = await chunked();
+    await indexerWith(makeEmbedder().embedder)(fakeJob(seeded.data));
+    const chunkCount = await chunkCountOf(seeded);
+    // As if the document had been indexed into the old collection only.
+    await infra.vectors.deleteDocument(seeded.userId, seeded.documentId);
+    expect(await infra.vectors.countVersion(seeded.userId, seeded.documentId, 1)).toBe(0);
+
+    const { embedder, calls } = makeEmbedder();
+    const backfill = createBackfill({ vectors: infra.vectors, embedder, logger: infra.logger });
+    const first = await backfill();
+    expect(first.failed).toBe(0);
+    expect(first.indexed).toBeGreaterThanOrEqual(1);
+    expect(await infra.vectors.countVersion(seeded.userId, seeded.documentId, 1)).toBe(chunkCount);
+
+    const doc = await Document.findById(seeded.documentId);
+    expect(doc?.status).toBe(DOCUMENT_STATUS.INDEXED);
+    expect(doc?.ingestionVersion).toBe(1);
+    expect(doc?.activeIngestionVersion).toBe(1);
+
+    // A second run finds nothing to do and makes no embedding calls.
+    const before = calls.length;
+    expect((await backfill()).indexed).toBe(0);
+    expect(calls.length).toBe(before);
+  });
+
+  it("leaves documents that are not indexed alone", async () => {
+    const seeded = await chunked();
+    await createBackfill({
+      vectors: infra.vectors,
+      embedder: makeEmbedder().embedder,
+      logger: infra.logger,
+    })();
     expect(await infra.vectors.countVersion(seeded.userId, seeded.documentId, 1)).toBe(0);
   });
 });

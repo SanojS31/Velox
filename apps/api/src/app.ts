@@ -18,6 +18,7 @@ import {
   type IngestionQueue,
   type RedisClient,
   type Storage,
+  type LegacySearch,
   type VectorStore,
 } from "@docmind/core";
 import { API_PREFIX, CSRF_HEADER } from "@docmind/shared";
@@ -46,6 +47,8 @@ export interface AppDeps {
   queue: IngestionQueue;
   cleanupQueue: CleanupQueue;
   vectors?: VectorStore;
+  /** Searched only when `vectors` has nothing for a document, while the backfill runs. */
+  legacy?: LegacySearch;
   retriever?: Retriever;
   generator?: Generator;
   limiters?: Limiters;
@@ -59,6 +62,7 @@ export function createApp({
   queue,
   cleanupQueue,
   vectors,
+  legacy,
   retriever,
   generator,
   limiters,
@@ -133,13 +137,12 @@ export function createApp({
       retriever ??
       createRetriever({
         embedder: embedder!,
-        search: (vector, opts) =>
-          vectors!.search(vector, {
-            userId: opts.userId,
-            documentId: opts.documentId,
-            ingestionVersion: opts.ingestionVersion,
-            topK: opts.topK,
-          }),
+        async search(vector, opts) {
+          const hits = await vectors!.search(vector, opts);
+          // A document indexed before hybrid search may not be in the new collection yet.
+          return hits.length || !legacy ? hits : legacy.search(vector, opts);
+        },
+        searchSparse: (vector, opts) => vectors!.searchSparse(vector, opts),
         async getActiveVersion(documentId) {
           const doc = await Document.findById(documentId).lean();
           return (doc?.activeIngestionVersion as number | undefined) ?? null;

@@ -9,6 +9,7 @@ import {
 import { buildWorkerConfig, loadRootEnv } from "./config.js";
 import { createJanitor } from "./janitor.js";
 import { createLogger } from "./logger.js";
+import { createBackfill } from "./backfill.js";
 import { createCleanupWorker, createIngestionWorker } from "./worker.js";
 
 async function main(): Promise<void> {
@@ -46,6 +47,9 @@ async function main(): Promise<void> {
     staleAfterMs: config.janitor.staleAfterMs,
   });
   const janitorInterval = setInterval(() => void janitor(), config.janitor.intervalMs);
+  void createBackfill({ vectors, embedder, logger, batchSize })().catch((err: unknown) =>
+    logger.error({ err }, "backfill could not run"),
+  );
 
   logger.info(
     { concurrency: config.concurrency, model, dimensions, collection: vectors.collection },

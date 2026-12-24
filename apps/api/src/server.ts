@@ -3,9 +3,11 @@ import {
   connectMongo,
   createRedis,
   createStorage,
+  createLegacySearch,
   createVectorStore,
   disconnectMongo,
 } from "@docmind/core";
+import { createBackfill } from "@docmind/worker/backfill";
 import { createCleanupWorker, createIngestionWorker } from "@docmind/worker/worker";
 import { createJanitor } from "@docmind/worker/janitor";
 import { createApp } from "./app.js";
@@ -62,12 +64,25 @@ async function main(): Promise<void> {
     staleAfterMs: config.worker.janitor.staleAfterMs,
   });
   const janitorInterval = setInterval(() => void janitor(), config.worker.janitor.intervalMs);
+  // Documents indexed before hybrid search are copied into the new collection in the background;
+  // until then their questions are answered from the old one (see app.ts).
+  void createBackfill({
+    vectors,
+    embedder,
+    logger,
+    batchSize: config.worker.embeddingBatchSize,
+  })().catch((err: unknown) => logger.error({ err }, "backfill could not run"));
   logger.info(
     { concurrency: config.worker.concurrency, model: config.gemini.embeddingModel },
     "embedded worker started",
   );
 
-  const app = createApp({ config, logger, redis, storage, queue, cleanupQueue, vectors });
+  const legacy = createLegacySearch({
+    url: config.qdrant.url,
+    apiKey: config.qdrant.apiKey ?? "",
+    collection: config.qdrant.legacyCollection,
+  });
+  const app = createApp({ config, logger, redis, storage, queue, cleanupQueue, vectors, legacy });
   const server = app.listen(config.port, () => {
     logger.info({ port: config.port, env: config.env }, "api listening");
   });

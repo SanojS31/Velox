@@ -7,6 +7,7 @@
     "./worker": "./src/worker.ts",
     "./cleaner": "./src/cleaner.ts",
     "./janitor": "./src/janitor.ts",
+    "./backfill": "./src/backfill.ts",
     "./config": "./src/config.ts"
   },
   "scripts": {

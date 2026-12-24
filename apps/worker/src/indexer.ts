@@ -1,6 +1,18 @@
 import { UnrecoverableError } from "bullmq";
-import { chunkEmbeddingText, EmbeddingError, type EmbeddingProvider } from "@docmind/ai-rag";
-import { Document, DocumentChunk, IngestionRun, pointIdFor, type VectorStore } from "@docmind/core";
+import {
+  bm25DocumentVector,
+  chunkEmbeddingText,
+  EmbeddingError,
+  type EmbeddingProvider,
+} from "@docmind/ai-rag";
+import {
+  Document,
+  DocumentChunk,
+  IngestionRun,
+  pointIdFor,
+  type VectorPoint,
+  type VectorStore,
+} from "@docmind/core";
 import { DOCUMENT_STATUS, INGESTION_ERRORS, INGESTION_RUN_STATUS } from "@docmind/shared";
 import type { Logger } from "./logger.js";
 import type { IngestionResult, JobLike } from "./processor.js";
@@ -16,6 +28,47 @@ export interface IndexerDeps {
 
 export type IndexResult =
   { status: "indexed"; chunkCount: number } | Extract<IngestionResult, { status: "skipped" }>;
+
+/** The fields of a stored chunk that its index entry needs. */
+export interface IndexableChunk {
+  _id: unknown;
+  chunkIndex: number;
+  text: string;
+  sectionTitle?: string | null;
+  pageStart?: number | null;
+  pageEnd?: number | null;
+  tokenCount: number;
+  contentHash: string;
+}
+
+/**
+ * The index entries for a batch of chunks: the embedding for vector search and BM25 weights for
+ * keyword search, both made from the same text (the chunk with its section path).
+ */
+export function chunkPoints(
+  chunks: readonly IndexableChunk[],
+  embeddings: readonly number[][],
+  scope: { userId: string; documentId: string; version: number },
+): VectorPoint[] {
+  const { userId, documentId, version } = scope;
+  return chunks.map((c, n) => ({
+    id: pointIdFor(documentId, version, c.chunkIndex),
+    vector: embeddings[n] as number[],
+    sparse: bm25DocumentVector(chunkEmbeddingText(c)),
+    payload: {
+      userId,
+      documentId,
+      ingestionVersion: version,
+      chunkIndex: c.chunkIndex,
+      chunkId: String(c._id),
+      pageStart: c.pageStart ?? null,
+      pageEnd: c.pageEnd ?? null,
+      sectionTitle: c.sectionTitle ?? null,
+      tokenCount: c.tokenCount,
+      contentHash: c.contentHash,
+    },
+  }));
+}
 
 export function createIndexer({ embedder, vectors, logger, batchSize = 16 }: IndexerDeps) {
   /** Is this attempt still the one that should win? A delete or a newer attempt changes the answer. */
@@ -96,24 +149,7 @@ export function createIndexer({ embedder, vectors, logger, batchSize = 16 }: Ind
         }
         const batch = chunks.slice(i, i + batchSize);
         const embeddings = await embedder.embedDocuments(batch.map(chunkEmbeddingText));
-        await vectors.upsert(
-          batch.map((c, n) => ({
-            id: pointIdFor(documentId, version, c.chunkIndex),
-            vector: embeddings[n] as number[],
-            payload: {
-              userId,
-              documentId,
-              ingestionVersion: version,
-              chunkIndex: c.chunkIndex,
-              chunkId: String(c._id),
-              pageStart: c.pageStart ?? null,
-              pageEnd: c.pageEnd ?? null,
-              sectionTitle: c.sectionTitle ?? null,
-              tokenCount: c.tokenCount,
-              contentHash: c.contentHash,
-            },
-          })),
-        );
+        await vectors.upsert(chunkPoints(batch, embeddings, { userId, documentId, version }));
         const done = Math.min(i + batchSize, chunks.length);
         await setProgress(documentId, version, "embedding", embeddingPercent(done, chunks.length));
       }

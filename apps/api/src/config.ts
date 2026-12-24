@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
-import { resolveDeprecatedEnv, vectorCollectionName } from "@docmind/core";
+import { legacyCollectionName, resolveDeprecatedEnv, vectorCollectionName } from "@docmind/core";
 import type { WorkerConfig } from "@docmind/worker/config";
 
 /** Loads the repository-level .env file if it exists. Variables already set in the environment win. */
@@ -105,7 +105,13 @@ export interface Config {
     embeddingDimensions: number;
     chatModel: string;
   };
-  qdrant: { url: string; apiKey?: string; collection: string };
+  qdrant: {
+    url: string;
+    apiKey?: string;
+    collection: string;
+    /** The dense-only collection from before hybrid search, read while the new one fills. */
+    legacyCollection: string;
+  };
   worker: {
     concurrency: number;
     queuePrefix?: string;
@@ -185,6 +191,11 @@ export function buildConfig(env: NodeJS.ProcessEnv = process.env): Config {
       url: e.QDRANT_URL,
       apiKey: e.QDRANT_API_KEY,
       collection: vectorCollectionName(
+        e.QDRANT_COLLECTION_PREFIX,
+        e.GEMINI_EMBEDDING_MODEL,
+        e.GEMINI_EMBEDDING_DIMS,
+      ),
+      legacyCollection: legacyCollectionName(
         e.QDRANT_COLLECTION_PREFIX,
         e.GEMINI_EMBEDDING_MODEL,
         e.GEMINI_EMBEDDING_DIMS,

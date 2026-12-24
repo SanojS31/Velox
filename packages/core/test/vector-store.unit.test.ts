@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pointIdFor, vectorCollectionName } from "../src/vector-store.js";
+import { legacyCollectionName, pointIdFor, vectorCollectionName } from "../src/vector-store.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
@@ -28,13 +28,19 @@ describe("pointIdFor", () => {
 });
 
 describe("vectorCollectionName", () => {
-  it("includes the model and size", () => {
+  it("includes the model, size and hybrid layout", () => {
     expect(vectorCollectionName("docmind", "gemini-embedding-001", 768)).toBe(
+      "docmind_gemini-embedding-001_768_hybrid",
+    );
+  });
+
+  it("keeps the old name for the dense-only collection", () => {
+    expect(legacyCollectionName("docmind", "gemini-embedding-001", 768)).toBe(
       "docmind_gemini-embedding-001_768",
     );
   });
 
   it("replaces characters Qdrant does not allow", () => {
-    expect(vectorCollectionName("my app", "models/x.y", 64)).toBe("my_app_models_x_y_64");
+    expect(vectorCollectionName("my app", "models/x.y", 64)).toBe("my_app_models_x_y_64_hybrid");
   });
 });
