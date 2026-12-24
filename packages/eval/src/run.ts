@@ -73,6 +73,9 @@ async function main(): Promise<void> {
   const embedder = createCachedEmbedder(
     createGeminiEmbedder({
       apiKey,
+      // More patient than the worker: the free tier's per-minute limits reset within a minute.
+      maxRetries: 8,
+      maxDelayMs: 60_000,
       model: process.env.GEMINI_EMBEDDING_MODEL || undefined,
       dimensions: process.env.GEMINI_EMBEDDING_DIMS
         ? Number(process.env.GEMINI_EMBEDDING_DIMS)
@@ -169,7 +172,21 @@ async function main(): Promise<void> {
   }
 }
 
+/** The error and its causes, one per line, so the provider's own message is shown too. */
+function describeError(err: unknown): string {
+  const lines: string[] = [];
+  for (let e: unknown = err, depth = 0; e && depth < 4; depth++) {
+    const message = e instanceof Error ? e.message : String(e);
+    lines.push(`${depth ? "  caused by: " : ""}${message.slice(0, 600)}`);
+    e = e instanceof Error ? e.cause : undefined;
+  }
+  return lines.join("\n");
+}
+
 main().catch((err: unknown) => {
-  console.error(err instanceof Error ? err.message : err);
+  console.error(describeError(err));
+  console.error(
+    "Embeddings made before the error are cached, so running again continues from there.",
+  );
   process.exitCode = 1;
 });

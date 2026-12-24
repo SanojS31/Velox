@@ -94,6 +94,29 @@ describe("embedding cache", () => {
   });
 });
 
+describe("embedding cache after a failure", () => {
+  it("keeps the batches that succeeded, so the next run continues from there", async () => {
+    const file = path.join(temp, "partial.json");
+    const inner = fakeEmbedder();
+    let allowed = 2;
+    const flaky = {
+      ...inner,
+      async embedDocuments(texts: string[]) {
+        if (allowed-- <= 0) throw new Error("429 rate limited");
+        return inner.embedDocuments(texts);
+      },
+    };
+    const texts = ["t1", "t2", "t3", "t4", "t5"];
+    await expect(createCachedEmbedder(flaky, file, 2).embedDocuments(texts)).rejects.toThrow("429");
+
+    const again = createCachedEmbedder(inner, file, 2);
+    const before = inner.calls;
+    await again.embedDocuments(texts);
+    expect(again.hits()).toBe(4);
+    expect(inner.calls - before).toBe(1);
+  });
+});
+
 describe("answers", () => {
   const scripted = (events: ChatEvent[][]): Generator & { calls: number } => {
     const g = {

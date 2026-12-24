@@ -32,7 +32,11 @@ export interface CachedEmbedder extends EmbeddingProvider {
  * calls and every run compares on exactly the same vectors. Entries are keyed by model,
  * dimensions, task (document or query) and text.
  */
-export function createCachedEmbedder(inner: EmbeddingProvider, file: string): CachedEmbedder {
+export function createCachedEmbedder(
+  inner: EmbeddingProvider,
+  file: string,
+  batchSize = 16,
+): CachedEmbedder {
   const entries: Record<string, string> = existsSync(file)
     ? (JSON.parse(readFileSync(file, "utf8")) as { entries: Record<string, string> }).entries
     : {};
@@ -49,17 +53,30 @@ export function createCachedEmbedder(inner: EmbeddingProvider, file: string): Ca
     const keys = texts.map((t) => keyOf(kind, t));
     const missing = [...new Set(keys.filter((k) => !(k in entries)))];
     hits += keys.length - missing.length;
-    if (missing.length) {
-      const missingTexts = missing.map((k) => texts[keys.indexOf(k)] as string);
+    // Small batches, each saved as soon as it succeeds, so a run stopped by a rate limit resumes
+    // where it stopped instead of starting over.
+    for (let i = 0; i < missing.length; i += batchSize) {
+      const batch = missing.slice(i, i + batchSize);
+      const batchTexts = batch.map((k) => texts[keys.indexOf(k)] as string);
       const vectors =
         kind === "query"
-          ? [await inner.embedQuery(missingTexts[0] as string)]
-          : await inner.embedDocuments(missingTexts);
-      missing.forEach((k, i) => (entries[k] = encode(vectors[i] as number[])));
-      misses += missing.length;
+          ? await Promise.all(batchTexts.map((t) => inner.embedQuery(t)))
+          : await inner.embedDocuments(batchTexts);
+      batch.forEach((k, n) => (entries[k] = encode(vectors[n] as number[])));
+      misses += batch.length;
       dirty = true;
+      save();
     }
     return keys.map((k) => decode(entries[k] as string));
+  }
+
+  function save(): void {
+    if (!dirty) return;
+    mkdirSync(path.dirname(file), { recursive: true });
+    const temp = `${file}.tmp`;
+    writeFileSync(temp, JSON.stringify({ version: 1, entries }));
+    renameSync(temp, file);
+    dirty = false;
   }
 
   return {
@@ -69,13 +86,6 @@ export function createCachedEmbedder(inner: EmbeddingProvider, file: string): Ca
     embedQuery: async (text) => (await embed("query", [text]))[0] as number[],
     misses: () => misses,
     hits: () => hits,
-    save() {
-      if (!dirty) return;
-      mkdirSync(path.dirname(file), { recursive: true });
-      const temp = `${file}.tmp`;
-      writeFileSync(temp, JSON.stringify({ version: 1, entries }));
-      renameSync(temp, file);
-      dirty = false;
-    },
+    save,
   };
 }
