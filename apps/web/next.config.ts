@@ -12,7 +12,17 @@ const apiOrigin = (
   "http://localhost:4000"
 ).replace(/\/+$/, "");
 
+// The Docker image runs Next's standalone server. Vercel builds without it.
+const standalone = process.env.NEXT_OUTPUT === "standalone";
+
 const nextConfig: NextConfig = {
+  ...(standalone
+    ? {
+        output: "standalone" as const,
+        // Trace files from the monorepo root, where pnpm keeps the packages.
+        outputFileTracingRoot: path.resolve(process.cwd(), "../.."),
+      }
+    : {}),
   // Hides the Next.js "N" dev badge (dev only; never shown in production).
   devIndicators: false,
   // Lets a verification build go to its own folder instead of the dev server's .next.

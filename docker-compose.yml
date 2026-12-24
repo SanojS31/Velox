@@ -1,5 +1,9 @@
-# Local development infrastructure only. All ports bind to 127.0.0.1.
+# Local infrastructure. All ports bind to 127.0.0.1.
 # CI (.github/workflows/ci.yml) uses the same image versions: change them together.
+#
+#   pnpm infra:up                          the databases and storage, for `pnpm dev:api` / `dev:web`
+#   docker compose --profile app up --build   the same plus the API and web app as containers,
+#                                          built from apps/api/Dockerfile and apps/web/Dockerfile
 services:
   mongo:
     image: mongo:8.3.17
@@ -62,6 +66,48 @@ services:
       - "127.0.0.1:9000:7070"
     volumes:
       - storage_data:/data
+
+  # --- The app itself, only with --profile app. Stop `pnpm dev:api` and `dev:web` first: same ports.
+  api:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    env_file: .env
+    environment:
+      # Inside the compose network the services are reached by name, on their own ports.
+      MONGO_HOST: mongo
+      MONGO_PORT: "27017"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      QDRANT_URL: http://qdrant:6333
+      S3_ENDPOINT: http://storage:7070
+      WEB_ORIGIN: http://localhost:3000
+      NODE_ENV: production
+    ports:
+      - "127.0.0.1:4000:4000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+      storage:
+        condition: service_started
+
+  web:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        # The web server forwards /api/v1 to the API container.
+        API_ORIGIN: http://api:4000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - api
 
 volumes:
   mongo_data:

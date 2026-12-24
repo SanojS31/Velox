@@ -25,9 +25,13 @@ interface Deps {
 export function createHealthRouter({ redis, storage }: Deps): Router {
   const router = Router();
 
+  // The commit this process runs, so a deploy pipeline can tell when its version is live. Render
+  // sets RENDER_GIT_COMMIT; a Docker image gets GIT_COMMIT at build time.
+  const commit = process.env.RENDER_GIT_COMMIT || process.env.GIT_COMMIT || null;
+
   // Liveness: the process is up. Does not touch dependencies.
   router.get("/health", (_req, res) => {
-    res.json({ status: "ok" });
+    res.json({ status: "ok", commit });
   });
 
   // Readiness: the process can serve traffic, so its dependencies must answer.

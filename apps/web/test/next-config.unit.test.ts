@@ -41,3 +41,18 @@ describe("API rewrite", () => {
     expect(process.env.NC_TEST_SECRET).toBeUndefined();
   });
 });
+
+describe("standalone output", () => {
+  it("is off by default, so Vercel builds as usual", async () => {
+    vi.stubEnv("NEXT_OUTPUT", undefined);
+    const { default: config } = await import("../next.config");
+    expect(config.output).toBeUndefined();
+  });
+
+  it("is on for the Docker image, tracing files from the monorepo root", async () => {
+    vi.stubEnv("NEXT_OUTPUT", "standalone");
+    const { default: config } = await import("../next.config");
+    expect(config.output).toBe("standalone");
+    expect(config.outputFileTracingRoot).toBe(root);
+  });
+});

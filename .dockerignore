@@ -1,0 +1,18 @@
+# Keep the build context small and free of secrets. Both images build from the repository root.
+**/node_modules
+**/.next
+**/dist
+**/coverage
+**/*.tsbuildinfo
+**/*.log
+.git
+.github
+.env
+.env.*
+!.env.example
+docs
+infra
+packages/eval/.cache
+packages/eval/results
+jar.txt
+messy_tables.pdf

@@ -376,7 +376,7 @@ describe("browser protections and platform behaviour", () => {
   });
 
   it("reports liveness and readiness", async () => {
-    expect((await request(app).get("/api/v1/health")).body).toEqual({ status: "ok" });
+    expect((await request(app).get("/api/v1/health")).body).toMatchObject({ status: "ok" });
     const ready = await request(app).get("/api/v1/ready");
     expect(ready.status).toBe(200);
     expect(ready.body).toEqual({

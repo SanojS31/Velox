@@ -1,0 +1,136 @@
+name: CD
+
+# Runs after CI passes on main, so nothing reaches production without green tests:
+#   1. builds the API and web Docker images and pushes them to GitHub Container Registry;
+#   2. deploys the API on Render through its deploy hook;
+#   3. waits until Render serves this exact commit, then smoke-tests the live API and web app.
+# Vercel deploys the web app from the same push on its own.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+# One deploy at a time; a newer commit waits for the current one instead of racing it.
+concurrency:
+  group: cd-production
+  cancel-in-progress: false
+
+env:
+  # The commit CI tested (for a manual run, the commit it was started on).
+  SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+  API_URL: https://velox-api-1fzj.onrender.com
+  WEB_URL: https://velox-sanoj.vercel.app
+
+jobs:
+  images:
+    name: Build ${{ matrix.app }} image
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [api, web]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+
+      - name: Image name
+        id: image
+        # Registry names must be lower case; the GitHub owner is not.
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/velox-${{ matrix.app }}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/${{ matrix.app }}/Dockerfile
+          push: true
+          tags: |
+            ${{ steps.image.outputs.name }}:${{ env.SHA }}
+            ${{ steps.image.outputs.name }}:latest
+          build-args: |
+            GIT_COMMIT=${{ env.SHA }}
+            API_ORIGIN=${{ env.API_URL }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ env.SHA }}
+          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
+
+  deploy-api:
+    name: Deploy API to Render
+    needs: images
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ env.WEB_URL }}
+    steps:
+      - name: Trigger the Render deploy
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::error::Add the Render deploy hook URL as the RENDER_DEPLOY_HOOK_URL repository secret."
+            exit 1
+          fi
+          curl -fsS -X POST "$HOOK" -o /dev/null
+          echo "Deploy requested for $SHA"
+
+      - name: Wait until Render serves this commit
+        # A free Render instance may be asleep and a build takes a few minutes, so allow 20.
+        run: |
+          deadline=$(( $(date +%s) + 1200 ))
+          while [ "$(date +%s)" -lt "$deadline" ]; do
+            live=$(curl -fsS --max-time 60 "$API_URL/api/v1/health" | jq -r '.commit // empty' || true)
+            if [ "$live" = "$SHA" ]; then
+              echo "Render is serving $SHA"
+              exit 0
+            fi
+            echo "Live commit: ${live:-unknown}; waiting for $SHA"
+            sleep 20
+          done
+          echo "::error::Render did not serve $SHA within 20 minutes. Check the deploy in the Render dashboard."
+          exit 1
+
+      - name: Smoke test
+        run: |
+          ready=$(curl -fsS --max-time 30 "$API_URL/api/v1/ready")
+          echo "API ready check: $ready"
+          [ "$(echo "$ready" | jq -r .status)" = "ready" ] || { echo "::error::The API is not ready"; exit 1; }
+
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "$WEB_URL/login")
+          echo "Web app /login: HTTP $code"
+          [ "$code" = "200" ] || { echo "::error::The web app did not answer"; exit 1; }
+
+          # Through the web app, the API is reached by the same /api/v1 rewrite the browser uses.
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 60 "$WEB_URL/api/v1/health")
+          echo "Web to API rewrite: HTTP $code"
+          [ "$code" = "200" ] || { echo "::error::The web app could not reach the API"; exit 1; }
+
+      - name: Summary
+        if: always()
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          {
+            echo "### Deployed \`${SHA:0:7}\`"
+            echo ""
+            echo "- API: $API_URL (Render)"
+            echo "- Web: $WEB_URL (Vercel)"
+            echo "- Images: \`ghcr.io/$owner/velox-api:$SHA\` and \`ghcr.io/$owner/velox-web:$SHA\`"
+          } >> "$GITHUB_STEP_SUMMARY"
