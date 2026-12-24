@@ -4,6 +4,10 @@
 
 Ask questions about your documents and get answers backed by verified, clickable quotes.
 
+**Live demo:** [velox-sanoj.vercel.app](https://velox-sanoj.vercel.app) · demo login `demo@velox.app` / `Velox@12345`
+
+> The demo account is shared, so please don't upload anything private. The backend runs on a free tier: if it has been idle, the first request can take up to a minute.
+
 <img src="docs/screenshots/chat-split-view.png" alt="A PDF next to the chat, with the cited passage highlighted on the page" width="100%">
 
 <img src="docs/demo.gif" alt="Opening a PDF from the library, asking a question, and clicking citations to highlight the matching table rows" width="100%">
@@ -123,6 +127,19 @@ The library shows the current stage (parsing, chunking, embedding, indexing) wit
 - **Isolation:** document queries are filtered by user, and the vector store requires a user ID for every search and delete.
 - **Model output:** rendered as React elements, never as raw HTML. Links and images in an answer are not rendered.
 - **Prompt injection:** sources are labelled as untrusted data, and an answer without a single verified quote is replaced. This lowers the risk but can't rule it out.
+
+## Deployment
+
+The live demo runs entirely on free tiers:
+
+| Part | Where |
+| --- | --- |
+| Web app (Next.js) | Vercel, forwarding `/api/v1` to the API |
+| API and ingestion worker (one Node.js process) | Render web service |
+| Queue (BullMQ) | Render Key Value |
+| Database | MongoDB Atlas |
+| Vectors | Qdrant Cloud |
+| Original files | Amazon S3, through an IAM user limited to one bucket |
 
 ## Getting started
 
