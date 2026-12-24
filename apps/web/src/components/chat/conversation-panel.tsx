@@ -10,6 +10,7 @@ import {
   type ConversationSummary,
 } from "@/lib/hooks/use-conversations";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
+import { groupChats } from "@/lib/chat-groups";
 
 const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
@@ -132,19 +133,26 @@ export function ConversationPanel({
               No saved chats yet. Ask a question to start one.
             </p>
           ) : (
-            <ul className="flex flex-col gap-0.5">
-              {conversations.map((c) => (
-                <ConversationRow
-                  key={c.id}
-                  documentId={documentId}
-                  conversation={c}
-                  active={c.id === activeId}
-                  disabled={disabled}
-                  onSelect={() => onSelect(c.id)}
-                  onDelete={() => setDeleting(c)}
-                />
+            <div className="flex flex-col gap-4">
+              {groupChats(conversations).map((group) => (
+                <section key={group.label} aria-label={group.label}>
+                  <h3 className="px-3 pb-1 text-xs font-medium text-neutral-500">{group.label}</h3>
+                  <ul className="flex flex-col gap-0.5">
+                    {group.items.map((c) => (
+                      <ConversationRow
+                        key={c.id}
+                        documentId={documentId}
+                        conversation={c}
+                        active={c.id === activeId}
+                        disabled={disabled}
+                        onSelect={() => onSelect(c.id)}
+                        onDelete={() => setDeleting(c)}
+                      />
+                    ))}
+                  </ul>
+                </section>
               ))}
-            </ul>
+            </div>
           )}
         </div>
       </motion.aside>
