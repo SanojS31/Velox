@@ -1,0 +1,2809 @@
+{
+  "createdAt": "2026-12-24T13:23:47.314Z",
+  "config": {
+    "embeddingModel": "gemini-embedding-001",
+    "dimensions": 768,
+    "chatModel": "gemini-3.5-flash-lite",
+    "chunk": {
+      "targetTokens": 800,
+      "overlapTokens": 120,
+      "minTokens": 250
+    },
+    "retrievalTopK": 10,
+    "corpus": "70875a6f2377",
+    "questions": "9f0112c0d840"
+  },
+  "chunks": {
+    "catalogue": 75,
+    "handbook": 8,
+    "api": 9,
+    "manual": 13
+  },
+  "retrieval": {
+    "overall": {
+      "questions": 67,
+      "hitAt": {
+        "1": 0.8208955223880597,
+        "3": 0.9701492537313433,
+        "5": 0.9850746268656716
+      },
+      "completeAt5": 0.9552238805970149,
+      "mrr": 0.8975124378109453
+    },
+    "byDoc": {
+      "catalogue": {
+        "questions": 21,
+        "hitAt": {
+          "1": 0.7142857142857143,
+          "3": 0.9047619047619048,
+          "5": 0.9523809523809523
+        },
+        "completeAt5": 0.9047619047619048,
+        "mrr": 0.8158730158730159
+      },
+      "handbook": {
+        "questions": 16,
+        "hitAt": {
+          "1": 0.875,
+          "3": 1,
+          "5": 1
+        },
+        "completeAt5": 1,
+        "mrr": 0.9375
+      },
+      "api": {
+        "questions": 16,
+        "hitAt": {
+          "1": 0.875,
+          "3": 1,
+          "5": 1
+        },
+        "completeAt5": 1,
+        "mrr": 0.9375
+      },
+      "manual": {
+        "questions": 14,
+        "hitAt": {
+          "1": 0.8571428571428571,
+          "3": 1,
+          "5": 1
+        },
+        "completeAt5": 0.9285714285714286,
+        "mrr": 0.9285714285714286
+      }
+    },
+    "byType": {
+      "exact-code": {
+        "questions": 15,
+        "hitAt": {
+          "1": 0.8,
+          "3": 0.9333333333333333,
+          "5": 1
+        },
+        "completeAt5": 1,
+        "mrr": 0.8688888888888889
+      },
+      "fact": {
+        "questions": 18,
+        "hitAt": {
+          "1": 0.8888888888888888,
+          "3": 1,
+          "5": 1
+        },
+        "completeAt5": 1,
+        "mrr": 0.9444444444444444
+      },
+      "paraphrase": {
+        "questions": 25,
+        "hitAt": {
+          "1": 0.76,
+          "3": 1,
+          "5": 1
+        },
+        "completeAt5": 1,
+        "mrr": 0.88
+      },
+      "multi-part": {
+        "questions": 9,
+        "hitAt": {
+          "1": 0.8888888888888888,
+          "3": 0.8888888888888888,
+          "5": 0.8888888888888888
+        },
+        "completeAt5": 0.6666666666666666,
+        "mrr": 0.8999999999999999
+      }
+    },
+    "questions": [
+      {
+        "id": "cat-01",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "catalogue",
+        "type": "exact-code",
+        "chunkIndexes": [
+          40,
+          39,
+          42,
+          43,
+          41,
+          44,
+          38,
+          33,
+          67,
+          16
+        ]
+      },
+      {
+        "id": "cat-02",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "catalogue",
+        "type": "exact-code",
+        "chunkIndexes": [
+          3,
+          6,
+          2,
+          5,
+          4,
+          7,
+          1,
+          52,
+          25,
+          64
+        ]
+      },
+      {
+        "id": "cat-03",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "catalogue",
+        "type": "exact-code",
+        "chunkIndexes": [
+          9,
+          11,
+          12,
+          13,
+          10,
+          70,
+          8,
+          73,
+          74,
+          66
+        ]
+      },
+      {
+        "id": "cat-04",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "catalogue",
+        "type": "exact-code",
+        "chunkIndexes": [
+          16,
+          15,
+          19,
+          14,
+          18,
+          17,
+          20,
+          28,
+          65,
+          40
+        ]
+      },
+      {
+        "id": "cat-05",
+        "evidenceRanks": [
+          2
+        ],
+        "firstRelevantRank": 2,
+        "doc": "catalogue",
+        "type": "exact-code",
+        "chunkIndexes": [
+          59,
+          58,
+          62,
+          60,
+          61,
+          57,
+          0,
+          46,
+          40,
+          2
+        ]
+      },
+      {
+        "id": "cat-06",
+        "evidenceRanks": [
+          3
+        ],
+        "firstRelevantRank": 3,
+        "doc": "catalogue",
+        "type": "exact-code",
+        "chunkIndexes": [
+          65,
+          66,
+          64,
+          68,
+          67,
+          63,
+          28,
+          15,
+          16,
+          20
+        ]
+      },
+      {
+        "id": "cat-07",
+        "evidenceRanks": [
+          5
+        ],
+        "firstRelevantRank": 5,
+        "doc": "catalogue",
+        "type": "exact-code",
+        "chunkIndexes": [
+          70,
+          71,
+          74,
+          72,
+          69,
+          73,
+          9,
+          10,
+          13,
+          58
+        ]
+      },
+      {
+        "id": "cat-08",
+        "evidenceRanks": [
+          2
+        ],
+        "firstRelevantRank": 2,
+        "doc": "catalogue",
+        "type": "fact",
+        "chunkIndexes": [
+          55,
+          52,
+          53,
+          51,
+          54,
+          50,
+          56,
+          38,
+          36,
+          46
+        ]
+      },
+      {
+        "id": "cat-09",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "catalogue",
+        "type": "paraphrase",
+        "chunkIndexes": [
+          3,
+          5,
+          4,
+          2,
+          6,
+          7,
+          22,
+          40,
+          64,
+          16
+        ]
+      },
+      {
+        "id": "cat-10",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "catalogue",
+        "type": "fact",
+        "chunkIndexes": [
+          1,
+          0,
+          50,
+          63,
+          67,
+          32,
+          26,
+          57,
+          62,
+          60
+        ]
+      },
+      {
+        "id": "cat-11",
+        "evidenceRanks": [
+          2
+        ],
+        "firstRelevantRank": 2,
+        "doc": "catalogue",
+        "type": "paraphrase",
+        "chunkIndexes": [
+          46,
+          1,
+          45,
+          50,
+          48,
+          49,
+          47,
+          44,
+          0,
+          34
+        ]
+      },
+      {
+        "id": "cat-12",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "catalogue",
+        "type": "fact",
+        "chunkIndexes": [
+          69,
+          73,
+          74,
+          71,
+          72,
+          70,
+          1,
+          63,
+          57,
+          50
+        ]
+      },
+      {
+        "id": "cat-13",
+        "evidenceRanks": [
+          1,
+          3
+        ],
+        "firstRelevantRank": 1,
+        "doc": "catalogue",
+        "type": "multi-part",
+        "chunkIndexes": [
+          14,
+          16,
+          15,
+          19,
+          17,
+          18,
+          20,
+          8,
+          29,
+          41
+        ]
+      },
+      {
+        "id": "cat-14",
+        "evidenceRanks": [
+          null,
+          10
+        ],
+        "firstRelevantRank": 10,
+        "doc": "catalogue",
+        "type": "multi-part",
+        "chunkIndexes": [
+          39,
+          43,
+          42,
+          41,
+          40,
+          44,
+          58,
+          59,
+          60,
+          57
+        ]
+      },
+      {
+        "id": "cat-15",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "catalogue",
+        "type": "fact",
+        "chunkIndexes": [
+          0,
+          1,
+          69,
+          32,
+          26,
+          57,
+          12,
+          63,
+          27,
+          58
+        ]
+      },
+      {
+        "id": "hb-01",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "handbook",
+        "type": "fact",
+        "chunkIndexes": [
+          1,
+          2,
+          0,
+          3,
+          4,
+          5,
+          7,
+          6
+        ]
+      },
+      {
+        "id": "hb-02",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "handbook",
+        "type": "paraphrase",
+        "chunkIndexes": [
+          1,
+          2,
+          4,
+          0,
+          3,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "id": "hb-03",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "handbook",
+        "type": "fact",
+        "chunkIndexes": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          3,
+          7,
+          6
+        ]
+      },
+      {
+        "id": "hb-04",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "handbook",
+        "type": "paraphrase",
+        "chunkIndexes": [
+          2,
+          1,
+          0,
+          3,
+          4,
+          5,
+          7,
+          6
+        ]
+      },
+      {
+        "id": "hb-05",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "handbook",
+        "type": "fact",
+        "chunkIndexes": [
+          4,
+          0,
+          2,
+          1,
+          6,
+          5,
+          7,
+          3
+        ]
+      },
+      {
+        "id": "hb-06",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "handbook",
+        "type": "paraphrase",
+        "chunkIndexes": [
+          4,
+          0,
+          5,
+          7,
+          2,
+          1,
+          6,
+          3
+        ]
+      },
+      {
+        "id": "hb-07",
+        "evidenceRanks": [
+          1,
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "handbook",
+        "type": "multi-part",
+        "chunkIndexes": [
+          3,
+          0,
+          1,
+          2,
+          6,
+          7,
+          5,
+          4
+        ]
+      },
+      {
+        "id": "hb-08",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "handbook",
+        "type": "paraphrase",
+        "chunkIndexes": [
+          6,
+          0,
+          4,
+          2,
+          5,
+          1,
+          3,
+          7
+        ]
+      },
+      {
+        "id": "hb-09",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "handbook",
+        "type": "fact",
+        "chunkIndexes": [
+          5,
+          0,
+          7,
+          3,
+          1,
+          6,
+          4,
+          2
+        ]
+      },
+      {
+        "id": "hb-10",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "handbook",
+        "type": "paraphrase",
+        "chunkIndexes": [
+          5,
+          0,
+          3,
+          7,
+          4,
+          1,
+          6,
+          2
+        ]
+      },
+      {
+        "id": "hb-11",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "handbook",
+        "type": "multi-part",
+        "chunkIndexes": [
+          3,
+          0,
+          1,
+          2,
+          4,
+          6,
+          7,
+          5
+        ]
+      },
+      {
+        "id": "hb-12",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "handbook",
+        "type": "paraphrase",
+        "chunkIndexes": [
+          7,
+          1,
+          6,
+          0,
+          5,
+          3,
+          2,
+          4
+        ]
+      },
+      {
+        "id": "hb-13",
+        "evidenceRanks": [
+          2
+        ],
+        "firstRelevantRank": 2,
+        "doc": "handbook",
+        "type": "fact",
+        "chunkIndexes": [
+          4,
+          5,
+          0,
+          3,
+          1,
+          2,
+          7,
+          6
+        ]
+      },
+      {
+        "id": "hb-14",
+        "evidenceRanks": [
+          1,
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "handbook",
+        "type": "multi-part",
+        "chunkIndexes": [
+          4,
+          2,
+          0,
+          1,
+          5,
+          3,
+          7,
+          6
+        ]
+      },
+      {
+        "id": "api-01",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "api",
+        "type": "exact-code",
+        "chunkIndexes": [
+          7,
+          8,
+          4,
+          0,
+          1,
+          6,
+          3,
+          5,
+          2
+        ]
+      },
+      {
+        "id": "api-02",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "api",
+        "type": "exact-code",
+        "chunkIndexes": [
+          3,
+          0,
+          4,
+          6,
+          8,
+          2,
+          7,
+          5,
+          1
+        ]
+      },
+      {
+        "id": "api-03",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "api",
+        "type": "exact-code",
+        "chunkIndexes": [
+          5,
+          4,
+          2,
+          7,
+          6,
+          0,
+          3,
+          8,
+          1
+        ]
+      },
+      {
+        "id": "api-04",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "api",
+        "type": "exact-code",
+        "chunkIndexes": [
+          5,
+          4,
+          3,
+          7,
+          6,
+          0,
+          1,
+          2,
+          8
+        ]
+      },
+      {
+        "id": "api-05",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "api",
+        "type": "fact",
+        "chunkIndexes": [
+          4,
+          5,
+          1,
+          3,
+          0,
+          7,
+          2,
+          6,
+          8
+        ]
+      },
+      {
+        "id": "api-06",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "api",
+        "type": "fact",
+        "chunkIndexes": [
+          3,
+          4,
+          0,
+          7,
+          2,
+          1,
+          5,
+          8,
+          6
+        ]
+      },
+      {
+        "id": "api-07",
+        "evidenceRanks": [
+          2
+        ],
+        "firstRelevantRank": 2,
+        "doc": "api",
+        "type": "paraphrase",
+        "chunkIndexes": [
+          8,
+          1,
+          0,
+          6,
+          7,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "id": "api-08",
+        "evidenceRanks": [
+          2
+        ],
+        "firstRelevantRank": 2,
+        "doc": "api",
+        "type": "paraphrase",
+        "chunkIndexes": [
+          1,
+          0,
+          8,
+          3,
+          2,
+          6,
+          4,
+          7,
+          5
+        ]
+      },
+      {
+        "id": "api-09",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "api",
+        "type": "fact",
+        "chunkIndexes": [
+          2,
+          0,
+          8,
+          3,
+          6,
+          1,
+          7,
+          5,
+          4
+        ]
+      },
+      {
+        "id": "api-10",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "api",
+        "type": "fact",
+        "chunkIndexes": [
+          1,
+          2,
+          6,
+          0,
+          4,
+          7,
+          8,
+          3,
+          5
+        ]
+      },
+      {
+        "id": "api-11",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "api",
+        "type": "paraphrase",
+        "chunkIndexes": [
+          4,
+          5,
+          1,
+          0,
+          7,
+          8,
+          3,
+          6,
+          2
+        ]
+      },
+      {
+        "id": "api-12",
+        "evidenceRanks": [
+          1,
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "api",
+        "type": "multi-part",
+        "chunkIndexes": [
+          6,
+          1,
+          3,
+          0,
+          8,
+          2,
+          7,
+          4,
+          5
+        ]
+      },
+      {
+        "id": "api-13",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "api",
+        "type": "exact-code",
+        "chunkIndexes": [
+          5,
+          4,
+          6,
+          7,
+          8,
+          2,
+          3,
+          0,
+          1
+        ]
+      },
+      {
+        "id": "api-14",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "api",
+        "type": "fact",
+        "chunkIndexes": [
+          2,
+          1,
+          0,
+          8,
+          7,
+          3,
+          5,
+          4,
+          6
+        ]
+      },
+      {
+        "id": "cat-19",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "catalogue",
+        "type": "exact-code",
+        "chunkIndexes": [
+          12,
+          9,
+          8,
+          13,
+          74,
+          11,
+          10,
+          73,
+          69,
+          70
+        ]
+      },
+      {
+        "id": "cat-20",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "catalogue",
+        "type": "exact-code",
+        "chunkIndexes": [
+          5,
+          2,
+          4,
+          3,
+          6,
+          7,
+          66,
+          24,
+          11,
+          22
+        ]
+      },
+      {
+        "id": "cat-21",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "catalogue",
+        "type": "exact-code",
+        "chunkIndexes": [
+          13,
+          9,
+          12,
+          11,
+          10,
+          74,
+          8,
+          73,
+          7,
+          70
+        ]
+      },
+      {
+        "id": "cat-22",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "catalogue",
+        "type": "paraphrase",
+        "chunkIndexes": [
+          47,
+          48,
+          45,
+          49,
+          46,
+          50,
+          71,
+          22,
+          70,
+          3
+        ]
+      },
+      {
+        "id": "cat-23",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "catalogue",
+        "type": "paraphrase",
+        "chunkIndexes": [
+          4,
+          5,
+          3,
+          2,
+          7,
+          6,
+          1,
+          20,
+          21,
+          23
+        ]
+      },
+      {
+        "id": "cat-24",
+        "evidenceRanks": [
+          6,
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "catalogue",
+        "type": "multi-part",
+        "chunkIndexes": [
+          1,
+          5,
+          7,
+          4,
+          3,
+          6,
+          2,
+          0,
+          68,
+          25
+        ]
+      },
+      {
+        "id": "hb-17",
+        "evidenceRanks": [
+          2
+        ],
+        "firstRelevantRank": 2,
+        "doc": "handbook",
+        "type": "paraphrase",
+        "chunkIndexes": [
+          2,
+          4,
+          0,
+          7,
+          5,
+          3,
+          1,
+          6
+        ]
+      },
+      {
+        "id": "hb-18",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "handbook",
+        "type": "paraphrase",
+        "chunkIndexes": [
+          3,
+          1,
+          2,
+          0,
+          4,
+          6,
+          5,
+          7
+        ]
+      },
+      {
+        "id": "api-17",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "api",
+        "type": "paraphrase",
+        "chunkIndexes": [
+          1,
+          0,
+          2,
+          8,
+          6,
+          3,
+          4,
+          7,
+          5
+        ]
+      },
+      {
+        "id": "api-18",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "api",
+        "type": "paraphrase",
+        "chunkIndexes": [
+          3,
+          2,
+          4,
+          5,
+          7,
+          0,
+          8,
+          1,
+          6
+        ]
+      },
+      {
+        "id": "wh-01",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "manual",
+        "type": "fact",
+        "chunkIndexes": [
+          2,
+          1,
+          4,
+          0,
+          5,
+          7,
+          10,
+          6,
+          8,
+          9
+        ]
+      },
+      {
+        "id": "wh-02",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "manual",
+        "type": "paraphrase",
+        "chunkIndexes": [
+          8,
+          3,
+          5,
+          1,
+          10,
+          2,
+          4,
+          11,
+          9,
+          7
+        ]
+      },
+      {
+        "id": "wh-03",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "manual",
+        "type": "paraphrase",
+        "chunkIndexes": [
+          9,
+          10,
+          12,
+          3,
+          4,
+          0,
+          8,
+          11,
+          1,
+          7
+        ]
+      },
+      {
+        "id": "wh-04",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "manual",
+        "type": "paraphrase",
+        "chunkIndexes": [
+          7,
+          0,
+          12,
+          4,
+          9,
+          5,
+          11,
+          3,
+          10,
+          2
+        ]
+      },
+      {
+        "id": "wh-05",
+        "evidenceRanks": [
+          2
+        ],
+        "firstRelevantRank": 2,
+        "doc": "manual",
+        "type": "paraphrase",
+        "chunkIndexes": [
+          3,
+          5,
+          1,
+          8,
+          0,
+          6,
+          2,
+          12,
+          11,
+          9
+        ]
+      },
+      {
+        "id": "wh-06",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "manual",
+        "type": "fact",
+        "chunkIndexes": [
+          5,
+          1,
+          6,
+          4,
+          0,
+          2,
+          7,
+          10,
+          11,
+          3
+        ]
+      },
+      {
+        "id": "wh-07",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "manual",
+        "type": "paraphrase",
+        "chunkIndexes": [
+          4,
+          5,
+          10,
+          2,
+          1,
+          0,
+          8,
+          9,
+          3,
+          6
+        ]
+      },
+      {
+        "id": "wh-08",
+        "evidenceRanks": [
+          2
+        ],
+        "firstRelevantRank": 2,
+        "doc": "manual",
+        "type": "paraphrase",
+        "chunkIndexes": [
+          5,
+          6,
+          1,
+          10,
+          2,
+          0,
+          4,
+          8,
+          3,
+          12
+        ]
+      },
+      {
+        "id": "wh-09",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "manual",
+        "type": "fact",
+        "chunkIndexes": [
+          8,
+          1,
+          3,
+          10,
+          9,
+          4,
+          5,
+          0,
+          11,
+          12
+        ]
+      },
+      {
+        "id": "wh-10",
+        "evidenceRanks": [
+          6,
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "manual",
+        "type": "multi-part",
+        "chunkIndexes": [
+          2,
+          1,
+          4,
+          5,
+          0,
+          10,
+          3,
+          7,
+          8,
+          9
+        ]
+      },
+      {
+        "id": "wh-11",
+        "evidenceRanks": [
+          1,
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "manual",
+        "type": "multi-part",
+        "chunkIndexes": [
+          3,
+          10,
+          8,
+          12,
+          0,
+          5,
+          11,
+          9,
+          6,
+          4
+        ]
+      },
+      {
+        "id": "wh-12",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "manual",
+        "type": "paraphrase",
+        "chunkIndexes": [
+          11,
+          1,
+          5,
+          8,
+          0,
+          3,
+          2,
+          9,
+          10,
+          4
+        ]
+      },
+      {
+        "id": "wh-13",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "manual",
+        "type": "fact",
+        "chunkIndexes": [
+          10,
+          8,
+          1,
+          9,
+          12,
+          11,
+          0,
+          5,
+          6,
+          3
+        ]
+      },
+      {
+        "id": "wh-14",
+        "evidenceRanks": [
+          1
+        ],
+        "firstRelevantRank": 1,
+        "doc": "manual",
+        "type": "paraphrase",
+        "chunkIndexes": [
+          7,
+          12,
+          2,
+          5,
+          0,
+          1,
+          6,
+          9,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  "answers": {
+    "repeat": 3,
+    "overall": {
+      "answerable": 201,
+      "correct": 0.9552238805970149,
+      "falseRefusals": 0.024875621890547265,
+      "unanswerable": 33,
+      "correctRefusals": 1,
+      "unverified": 0,
+      "droppedQuotes": 0,
+      "failed": 0,
+      "citations": 279,
+      "citationPrecision": 0.989247311827957
+    },
+    "byDoc": {
+      "catalogue": {
+        "answerable": 63,
+        "correct": 0.9047619047619048,
+        "falseRefusals": 0.047619047619047616,
+        "unanswerable": 12,
+        "correctRefusals": 1,
+        "unverified": 0,
+        "droppedQuotes": 0,
+        "failed": 0,
+        "citations": 80,
+        "citationPrecision": 0.975
+      },
+      "handbook": {
+        "answerable": 48,
+        "correct": 1,
+        "falseRefusals": 0,
+        "unanswerable": 6,
+        "correctRefusals": 1,
+        "unverified": 0,
+        "droppedQuotes": 0,
+        "failed": 0,
+        "citations": 79,
+        "citationPrecision": 1
+      },
+      "api": {
+        "answerable": 48,
+        "correct": 1,
+        "falseRefusals": 0,
+        "unanswerable": 6,
+        "correctRefusals": 1,
+        "unverified": 0,
+        "droppedQuotes": 0,
+        "failed": 0,
+        "citations": 58,
+        "citationPrecision": 1
+      },
+      "manual": {
+        "answerable": 42,
+        "correct": 0.9285714285714286,
+        "falseRefusals": 0.047619047619047616,
+        "unanswerable": 9,
+        "correctRefusals": 1,
+        "unverified": 0,
+        "droppedQuotes": 0,
+        "failed": 0,
+        "citations": 62,
+        "citationPrecision": 0.9838709677419355
+      }
+    },
+    "questions": [
+      {
+        "id": "cat-01",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "catalogue",
+        "answer": "The unit price of VLV-122 (Check valve, 1/2 inch) is Rs 4,060 [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "cat-02",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "catalogue",
+        "answer": "In FY 2025-26, 500 units of HNG-117 were sold [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "cat-03",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "catalogue",
+        "answer": "FST-126 is held in the Coimbatore warehouse [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "cat-04",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "catalogue",
+        "answer": "LCK-123 is supplied by Vel Brass Industries [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "cat-05",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "catalogue",
+        "answer": "The lead time for PTA-122 is 22 days [2].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "cat-06",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 2,
+        "supportedCitations": 2,
+        "droppedQuotes": [],
+        "doc": "catalogue",
+        "answer": "For ELC-128:\n- **Stock on hand:** 63 units [3]\n- **Reorder level:** 120 [3]",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "cat-07",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "catalogue",
+        "answer": "SFT-113 is **Safety helmet, ISI marked** [5].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "cat-08",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 2,
+        "supportedCitations": 2,
+        "droppedQuotes": [],
+        "doc": "catalogue",
+        "answer": "The single 18-inch pipe wrench (HTL-115) costs **Rs 2,505** [2][2].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "cat-09",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "catalogue",
+        "answer": "You should order **HNG-129**, which replaced the discontinued HNG-121 [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "cat-10",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "catalogue",
+        "answer": "An order worth Rs 2,00,000 receives an 8 percent trade discount [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "cat-11",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "catalogue",
+        "answer": "No, opened items cannot be returned [2].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "cat-12",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "catalogue",
+        "answer": "Safety items are subject to a 12 percent GST rate [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "cat-13",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 2,
+        "supportedCitations": 2,
+        "droppedQuotes": [],
+        "doc": "catalogue",
+        "answer": "LCK-120 costs more than LCK-104. Their unit prices are:\n\n- **LCK-104**: Rs 5,390 [1]\n- **LCK-120**: Rs 5,620 [3]",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "cat-14",
+        "answerable": true,
+        "correct": false,
+        "refused": true,
+        "refusalCause": "model",
+        "failed": false,
+        "missing": [
+          "19 days",
+          "9 days"
+        ],
+        "citations": 0,
+        "supportedCitations": 0,
+        "droppedQuotes": [],
+        "doc": "catalogue",
+        "answer": "I couldn't find a reliable answer to that in this document.",
+        "runs": 3,
+        "correctRuns": 0
+      },
+      {
+        "id": "cat-15",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 2,
+        "supportedCitations": 2,
+        "droppedQuotes": [],
+        "doc": "catalogue",
+        "answer": "Orders above Rs 25,000 are delivered free within specific states [1]. \n\nSmaller orders and deliveries to other states have a flat freight charge of Rs 450 per consignment [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "cat-16",
+        "answerable": false,
+        "correct": true,
+        "refused": true,
+        "refusalCause": "model",
+        "failed": false,
+        "missing": [],
+        "citations": 0,
+        "supportedCitations": 0,
+        "droppedQuotes": [],
+        "doc": "catalogue",
+        "answer": "I couldn't find a reliable answer to that in this document.",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "cat-17",
+        "answerable": false,
+        "correct": true,
+        "refused": true,
+        "refusalCause": "model",
+        "failed": false,
+        "missing": [],
+        "citations": 0,
+        "supportedCitations": 0,
+        "droppedQuotes": [],
+        "doc": "catalogue",
+        "answer": "I couldn't find a reliable answer to that in this document.",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "cat-18",
+        "answerable": false,
+        "correct": true,
+        "refused": true,
+        "refusalCause": "model",
+        "failed": false,
+        "missing": [],
+        "citations": 0,
+        "supportedCitations": 0,
+        "droppedQuotes": [],
+        "doc": "catalogue",
+        "answer": "I couldn't find a reliable answer to that in this document.",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "hb-01",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 2,
+        "supportedCitations": 2,
+        "droppedQuotes": [],
+        "doc": "handbook",
+        "answer": "Permanent employees receive 18 days of paid annual leave per year [1]. These are credited at the rate of 1.5 days at the start of each month [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "hb-02",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 2,
+        "supportedCitations": 2,
+        "droppedQuotes": [],
+        "doc": "handbook",
+        "answer": "Yes, you can carry unused annual leave into the next year [1]. However, anything above 30 days will lapse on 31 March [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "hb-03",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "handbook",
+        "answer": "The core hours for office staff are **10:30 am to 4 pm** [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "hb-04",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 2,
+        "supportedCitations": 2,
+        "droppedQuotes": [],
+        "doc": "handbook",
+        "answer": "Fathers and second parents are entitled to 15 working days of paid paternity leave [1]. This leave must be taken within six months of the birth or adoption and can be split into a maximum of three blocks [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "hb-05",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "handbook",
+        "answer": "The hotel limit per night in a metro city is Rs 4,500 [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "hb-06",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "handbook",
+        "answer": "You are reimbursed at the rate of Rs 5 per kilometre for using a two-wheeler on company business [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "hb-07",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 3,
+        "supportedCitations": 3,
+        "droppedQuotes": [],
+        "doc": "handbook",
+        "answer": "New employees serve a probation period of six months [1]. \n\nThe manager can extend the probation once by up to three months [1], provided the employee needs more time to meet the role's standards [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "hb-08",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "handbook",
+        "answer": "Gifts worth more than Rs 2,000 from suppliers must either be declined or declared to the compliance team within seven days [1]. Since your gift is worth Rs 3,000, you cannot simply keep it without following this procedure.",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "hb-09",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "handbook",
+        "answer": "Fire drills are held every quarter [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "hb-10",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "handbook",
+        "answer": "During a fire evacuation, staff at Coimbatore gather at \"the open ground behind the dispatch bay\" [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "hb-11",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 2,
+        "supportedCitations": 2,
+        "droppedQuotes": [],
+        "doc": "handbook",
+        "answer": "Based on the employee handbook, the notice periods are:\n\n* **Team lead:** One month [1].\n* **Manager:** Two months [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "hb-12",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "handbook",
+        "answer": "A lost or stolen laptop must be reported to IT within two hours [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "hb-13",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "handbook",
+        "answer": "Each employee has a yearly learning budget of Rs 20,000 [2].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "hb-14",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 3,
+        "supportedCitations": 3,
+        "droppedQuotes": [],
+        "doc": "handbook",
+        "answer": "The group health insurance has a sum insured of Rs 5 lakh a year [1] [1]. Employees can add their parents by paying the extra premium, and the company pays half of that premium [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "hb-15",
+        "answerable": false,
+        "correct": true,
+        "refused": true,
+        "refusalCause": "model",
+        "failed": false,
+        "missing": [],
+        "citations": 0,
+        "supportedCitations": 0,
+        "droppedQuotes": [],
+        "doc": "handbook",
+        "answer": "I couldn't find a reliable answer to that in this document.",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "hb-16",
+        "answerable": false,
+        "correct": true,
+        "refused": true,
+        "refusalCause": "model",
+        "failed": false,
+        "missing": [],
+        "citations": 0,
+        "supportedCitations": 0,
+        "droppedQuotes": [],
+        "doc": "handbook",
+        "answer": "I couldn't find a reliable answer to that in this document.",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "api-01",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "api",
+        "answer": "The rate limit for `POST /v2/returns` is 10 requests per minute per key [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "api-02",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "api",
+        "answer": "The GET /v2/stock/{code} endpoint requires the **stock:read** scope [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "api-03",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "api",
+        "answer": "The `PATCH /v2/orders/{orderId}` endpoint is available since version 2.2 [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "api-04",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "api",
+        "answer": "The error `ORDER_ALREADY_PICKED` means that the warehouse has started picking the order, so it can no longer change [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "api-05",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "api",
+        "answer": "A single order can have up to 200 lines [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "api-06",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "api",
+        "answer": "The maximum duration for a stock reservation is 120 minutes [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "api-07",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 3,
+        "supportedCitations": 3,
+        "droppedQuotes": [],
+        "doc": "api",
+        "answer": "To check that a webhook delivery is genuine:\n- Compute an HMAC-SHA256 of the timestamp and the raw body using the webhook's signing secret [2].\n- Compare the computed HMAC with the value in the `X-Kaveri-Signature` header using a constant-time comparison [2].\n- Reject deliveries with timestamps that are more than five minutes old [2].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "api-08",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "api",
+        "answer": "When a request exceeds the limit, it fails with a 429 response, and your integration should use the `Retry-After` header to determine how many seconds to wait [2].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "api-09",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "api",
+        "answer": "Version 1 of the API will be switched off on 31 March 2027 [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "api-10",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "api",
+        "answer": "A list endpoint returns at most 50 items per page [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "api-11",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "api",
+        "answer": "To stop a retried request from creating the same order twice, you can send an Idempotency-Key header [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "api-12",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 2,
+        "supportedCitations": 2,
+        "droppedQuotes": [],
+        "doc": "api",
+        "answer": "The rate limits for the invoice endpoints are:\n\n- **GET /v2/invoices**: 60 requests per minute per key [1].\n- **GET /v2/invoices/{invoiceId}/pdf**: 20 requests per minute per key [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "api-13",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "api",
+        "answer": "If you call `DELETE /v2/orders/{orderId}` after the order has been dispatched, you will receive a 409 error because \"the order has left the warehouse; raise a return instead\" [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "api-14",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "api",
+        "answer": "The sandbox is reset every Sunday at 02:00 IST [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "api-15",
+        "answerable": false,
+        "correct": true,
+        "refused": true,
+        "refusalCause": "model",
+        "failed": false,
+        "missing": [],
+        "citations": 0,
+        "supportedCitations": 0,
+        "droppedQuotes": [],
+        "doc": "api",
+        "answer": "I couldn't find a reliable answer to that in this document.",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "api-16",
+        "answerable": false,
+        "correct": true,
+        "refused": true,
+        "refusalCause": "model",
+        "failed": false,
+        "missing": [],
+        "citations": 0,
+        "supportedCitations": 0,
+        "droppedQuotes": [],
+        "doc": "api",
+        "answer": "I couldn't find a reliable answer to that in this document.",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "cat-19",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "catalogue",
+        "answer": "The unit price of FST-187 (Carriage bolt, M10 x 75, Pro series) is **Rs 21** [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "cat-20",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "catalogue",
+        "answer": "There are 181 units of HNG-156 in stock [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "cat-21",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "catalogue",
+        "answer": "FST-190 is shipped from the Bhiwandi warehouse and supplied by Sundar Metal Works [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "cat-22",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "catalogue",
+        "answer": "You should order **ADH-182**, as the discontinued ADH-137 has been replaced by it [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "cat-23",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 3,
+        "supportedCitations": 3,
+        "droppedQuotes": [],
+        "doc": "catalogue",
+        "answer": "The export-quality 600 mm piano hinge is product code HNG-137 [1]. \n\n- **Supplier:** Nilgiri Hardware Co [1]\n- **Restock Lead Time:** 9 days [1]",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "cat-24",
+        "answerable": true,
+        "correct": false,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [
+          "17 days"
+        ],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "catalogue",
+        "answer": "Based on the provided documents, the product HNG-187 is not mentioned anywhere in the catalogue. \n\nFor an order worth Rs 6,00,000, the trade discount is **12 percent**, along with a dedicated account manager, as orders of Rs 5,00,000 and above qualify for this tier [1].",
+        "runs": 3,
+        "correctRuns": 0
+      },
+      {
+        "id": "cat-25",
+        "answerable": false,
+        "correct": true,
+        "refused": true,
+        "refusalCause": "model",
+        "failed": false,
+        "missing": [],
+        "citations": 0,
+        "supportedCitations": 0,
+        "droppedQuotes": [],
+        "doc": "catalogue",
+        "answer": "I couldn't find a reliable answer to that in this document.",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "hb-17",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 2,
+        "supportedCitations": 2,
+        "droppedQuotes": [],
+        "doc": "handbook",
+        "answer": "Yes, you can add your parents to the group health insurance [2]. \n\nTo do so, you must pay the extra premium through salary deduction, and the company will pay half of that premium [2].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "hb-18",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 2,
+        "supportedCitations": 2,
+        "droppedQuotes": [],
+        "doc": "handbook",
+        "answer": "Unused annual leave is paid out in your final settlement [1]. This final settlement is processed within 45 days of your last working day [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "api-17",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "api",
+        "answer": "You can keep using a next-page token, referred to as a next_cursor, for 24 hours [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "api-18",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "api",
+        "answer": "No, discontinued products cannot be reserved [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "wh-01",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "manual",
+        "answer": "For most products, inbound deliveries are inspected using sampling level II with an acceptable quality level of 2.5 [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "wh-02",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 2,
+        "supportedCitations": 2,
+        "droppedQuotes": [],
+        "doc": "manual",
+        "answer": "The bay must be emptied at once [1], and the stock removal must be completed within 24 hours [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "wh-03",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 2,
+        "supportedCitations": 2,
+        "droppedQuotes": [],
+        "doc": "manual",
+        "answer": "Security camera recordings are kept for 90 days [1]. Recordings related to a theft, accident, or customer complaint are saved separately for the duration of the open case [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "wh-04",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "manual",
+        "answer": "To write off Rs 60,000 of broken stock, approval is required from the warehouse manager [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "wh-05",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 2,
+        "supportedCitations": 2,
+        "droppedQuotes": [],
+        "doc": "manual",
+        "answer": "A single carton or item must not weigh more than 23 kg [2]. Anything heavier that must be moved by hand is always lifted by two people [2].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "wh-06",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 2,
+        "supportedCitations": 2,
+        "droppedQuotes": [],
+        "doc": "manual",
+        "answer": "Customer orders are released to the floor in waves at 10 am, 1 pm and 4 pm [1]. Orders placed after the 4 pm wave are released in the morning wave at 10 am, while urgent orders marked by customer service can be released at any time with approval from the shift supervisor [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "wh-07",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "manual",
+        "answer": "Fastest-selling products, categorized as A items, are counted every month [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "wh-08",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 2,
+        "supportedCitations": 2,
+        "droppedQuotes": [],
+        "doc": "manual",
+        "answer": "The latest time for same-day dispatch is 5:30 pm [2]. Consignments packed and documented by this time leave on the same evening [2].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "wh-09",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "manual",
+        "answer": "The speed limit for forklifts in the outdoor yard is 15 km/h [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "wh-10",
+        "answerable": true,
+        "correct": false,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [
+          "95 percent"
+        ],
+        "citations": 3,
+        "supportedCitations": 2,
+        "droppedQuotes": [],
+        "doc": "manual",
+        "answer": "Based on the sources provided:\n\n* The sources do not mention a dock-to-stock target (the manual states that a truck should be fully unloaded within 90 minutes [2], and that goods that pass inspection must be put away within four hours [1], but no overall \"dock-to-stock target\" is defined). \n* Goods that pass inspection must be put away within four hours of the end of inspection, and before the shift ends in any case [1].",
+        "runs": 3,
+        "correctRuns": 0
+      },
+      {
+        "id": "wh-11",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 2,
+        "supportedCitations": 2,
+        "droppedQuotes": [],
+        "doc": "manual",
+        "answer": "Adhesives and sealants must be kept in the conditioned room, which is \"kept between 5 and 30 degrees Celsius\" [1]. \n\nThe temperature is written down twice a day, specifically \"at the start of the morning shift and at the start of the afternoon shift\" [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "wh-12",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "manual",
+        "answer": "New warehouse staff spend their first two weeks working alongside an experienced colleague before they work alone [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "wh-13",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 1,
+        "supportedCitations": 1,
+        "droppedQuotes": [],
+        "doc": "manual",
+        "answer": "To reach someone in an emergency, dial extension 222 [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "wh-14",
+        "answerable": true,
+        "correct": true,
+        "refused": false,
+        "refusalCause": null,
+        "failed": false,
+        "missing": [],
+        "citations": 2,
+        "supportedCitations": 2,
+        "droppedQuotes": [],
+        "doc": "manual",
+        "answer": "An unused item with damaged packing is graded as a grade B item [1]. It is then repacked and sold at a discount [1].",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "wh-15",
+        "answerable": false,
+        "correct": true,
+        "refused": true,
+        "refusalCause": "model",
+        "failed": false,
+        "missing": [],
+        "citations": 0,
+        "supportedCitations": 0,
+        "droppedQuotes": [],
+        "doc": "manual",
+        "answer": "I couldn't find a reliable answer to that in this document.",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "wh-16",
+        "answerable": false,
+        "correct": true,
+        "refused": true,
+        "refusalCause": "model",
+        "failed": false,
+        "missing": [],
+        "citations": 0,
+        "supportedCitations": 0,
+        "droppedQuotes": [],
+        "doc": "manual",
+        "answer": "I couldn't find a reliable answer to that in this document.",
+        "runs": 3,
+        "correctRuns": 3
+      },
+      {
+        "id": "wh-17",
+        "answerable": false,
+        "correct": true,
+        "refused": true,
+        "refusalCause": "model",
+        "failed": false,
+        "missing": [],
+        "citations": 0,
+        "supportedCitations": 0,
+        "droppedQuotes": [],
+        "doc": "manual",
+        "answer": "I couldn't find a reliable answer to that in this document.",
+        "runs": 3,
+        "correctRuns": 3
+      }
+    ]
+  }
+}
